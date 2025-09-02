@@ -1,19 +1,69 @@
-import React from "react"
-import { motion } from "framer-motion"
-import { Button } from "./ui/button"
-import { Card, CardContent } from "./ui/card"
-import { CheckCircle2, Shield, MapPin, GraduationCap, AlarmCheck, HeartHandshake, Star, Users } from "lucide-react"
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import { Button } from "./ui/button";
+import { Card, CardContent } from "./ui/card";
+import {
+  CheckCircle2,
+  Shield,
+  MapPin,
+  GraduationCap,
+  AlarmCheck,
+  HeartHandshake,
+  Star,
+  Users,
+} from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+import { Label } from "./ui/label";
+import { Input } from "./ui/input";
 
 const fadeUp = {
   initial: { opacity: 0, y: 16 },
   animate: { opacity: 1, y: 0 },
-}
+};
 
 const stagger = {
   animate: { transition: { staggerChildren: 0.08 } },
-}
+};
 
-export default function HomePage() {
+// Zod schema for phone number validation
+const phoneSchema = z.object({
+  phone: z
+    .string()
+    .min(10, "Phone number must be at least 10 digits")
+    .max(15, "Phone number cannot exceed 15 digits")
+    .regex(/^\+?[1-9]\d{1,14}$/, "Please enter a valid phone number"),
+});
+
+type PhoneFormData = z.infer<typeof phoneSchema>;
+
+export function HomePage() {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+  } = useForm<PhoneFormData>({
+    resolver: zodResolver(phoneSchema),
+  });
+
+  const onSubmit = async (data: PhoneFormData) => {
+    setIsSubmitting(true);
+    // Simulate API call with timeout
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    setIsSubmitting(false);
+    toast.success("You'll receive a call from our team!");
+    reset();
+    // Close modal after 1 second
+    setTimeout(() => setIsModalOpen(false), 1000);
+  };
+
   return (
     <>
       {/* Top value strip */}
@@ -25,7 +75,8 @@ export default function HomePage() {
         aria-label="Announcement"
       >
         <div className="mx-auto max-w-6xl px-4 py-2 text-center text-sm md:text-base">
-          <strong>Start earning today</strong> — join trusted professionals in your city
+          <strong>Start earning today</strong> — join trusted professionals in
+          your city
         </div>
       </motion.section>
 
@@ -43,34 +94,48 @@ export default function HomePage() {
               Earn More. Earn Respect. Safety Ensured.
             </h1>
             <p className="text-pretty text-muted-foreground md:text-lg">
-              Join 48,000+ service professionals across India and beyond. Work on your schedule with reliable earnings
-              and dedicated support.
+              Join 48,000+ service professionals across India and beyond. Work
+              on your schedule with reliable earnings and dedicated support.
             </p>
 
             <ul className="space-y-3">
               <motion.li className="flex items-start gap-3" variants={fadeUp}>
-                <CheckCircle2 className="mt-0.5 h-5 w-5 text-emerald-600" aria-hidden />
+                <CheckCircle2
+                  className="mt-0.5 h-5 w-5 text-emerald-600"
+                  aria-hidden
+                />
                 <span>Double earnings compared to industry standard</span>
               </motion.li>
               <motion.li className="flex items-start gap-3" variants={fadeUp}>
-                <CheckCircle2 className="mt-0.5 h-5 w-5 text-emerald-600" aria-hidden />
+                <CheckCircle2
+                  className="mt-0.5 h-5 w-5 text-emerald-600"
+                  aria-hidden
+                />
                 <span>Insurance for you and your family</span>
               </motion.li>
               <motion.li className="flex items-start gap-3" variants={fadeUp}>
-                <CheckCircle2 className="mt-0.5 h-5 w-5 text-emerald-600" aria-hidden />
+                <CheckCircle2
+                  className="mt-0.5 h-5 w-5 text-emerald-600"
+                  aria-hidden
+                />
                 <span>Jobs near home at your convenience</span>
               </motion.li>
             </ul>
 
-            <motion.div className="flex flex-col items-start gap-3 sm:flex-row" variants={fadeUp}>
+            <motion.div
+              className="flex flex-col items-start gap-3 sm:flex-row"
+              variants={fadeUp}
+            >
               <Button
                 size="lg"
                 className="bg-indigo-600 hover:bg-indigo-700"
-                onClick={() => document.getElementById('join-us')?.scrollIntoView({ behavior: 'smooth' })}
+                onClick={() => setIsModalOpen(true)}
               >
                 Join Us
               </Button>
-              <p className="text-sm text-muted-foreground">Step towards a better and respectful life.</p>
+              <p className="text-sm text-muted-foreground">
+                Step towards a better and respectful life.
+              </p>
             </motion.div>
           </motion.div>
 
@@ -78,7 +143,7 @@ export default function HomePage() {
           <motion.div className="relative" variants={fadeUp}>
             <div className="overflow-hidden rounded-xl border">
               <motion.img
-                src="src\assets\image-uc.jpg"
+                src="src/assets/image-uc.jpg"
                 alt="Skilled service professionals illustration"
                 className="h-auto w-full"
                 initial={{ scale: 1.03, opacity: 0 }}
@@ -86,12 +151,11 @@ export default function HomePage() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, ease: "easeOut" }}
                 onError={(e) => {
-                  // Fallback placeholder if image doesn't exist
-                  e.currentTarget.src = "data:image/svg+xml,%3Csvg width='400' height='300' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='%23f3f4f6'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dy='.3em' fill='%236b7280'%3EService Professionals%3C/text%3E%3C/svg%3E"
+                  e.currentTarget.src =
+                    "data:image/svg+xml,%3Csvg width='400' height='300' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='%23f3f4f6'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dy='.3em' fill='%236b7280'%3EService Professionals%3C/text%3E%3C/svg%3E";
                 }}
               />
             </div>
-            
           </motion.div>
         </motion.div>
       </section>
@@ -110,7 +174,12 @@ export default function HomePage() {
             label="Average customer rating"
           />
           <StatCard
-            icon={<HeartHandshake className="h-6 w-6 text-emerald-600" aria-hidden />}
+            icon={
+              <HeartHandshake
+                className="h-6 w-6 text-emerald-600"
+                aria-hidden
+              />
+            }
             value="13M+"
             label="Unique customers globally"
           />
@@ -135,7 +204,8 @@ export default function HomePage() {
           viewport={{ once: true }}
           transition={{ delay: 0.1, duration: 0.4 }}
         >
-          Designed to grow your income, keep you safe, and build long-term respect for your work.
+          Designed to grow your income, keep you safe, and build long-term
+          respect for your work.
         </motion.p>
 
         <motion.div
@@ -188,24 +258,71 @@ export default function HomePage() {
           transition={{ duration: 0.45 }}
         >
           <div className="rounded-xl border bg-card p-8 md:p-10">
-            <h2 className="text-balance text-2xl font-semibold md:text-3xl">Ready to get started?</h2>
+            <h2 className="text-balance text-2xl font-semibold md:text-3xl">
+              Ready to get started?
+            </h2>
             <p className="mt-2 max-w-2xl text-muted-foreground md:text-lg">
-              Join our community of skilled professionals and unlock steady income, safety, and growth.
+              Join our community of skilled professionals and unlock steady
+              income, safety, and growth.
             </p>
             <div className="mt-6">
-              <Button size="lg" className="bg-indigo-600 hover:bg-indigo-700">
+              <Button
+                size="lg"
+                className="bg-indigo-600 hover:bg-indigo-700"
+                onClick={() => setIsModalOpen(true)}
+              >
                 Join Us
               </Button>
             </div>
           </div>
         </motion.div>
       </section>
+
+      {/* Phone Number Modal */}
+      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Join Our Community</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <div>
+              <Label htmlFor="phone">Phone Number</Label>
+              <Input
+                id="phone"
+                {...register("phone")}
+                placeholder="+91 123 456 7890"
+                disabled={isSubmitting}
+              />
+              {errors.phone && (
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.phone.message}
+                </p>
+              )}
+            </div>
+            <Button
+              type="submit"
+              className="w-full bg-indigo-600 hover:bg-indigo-700"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Submitting..." : "Submit"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </>
-  )
+  );
 }
 
 /* Inline components */
-function StatCard({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
+function StatCard({
+  icon,
+  value,
+  label,
+}: {
+  icon: React.ReactNode;
+  value: string;
+  label: string;
+}) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -223,10 +340,18 @@ function StatCard({ icon, value, label }: { icon: React.ReactNode; value: string
         </CardContent>
       </Card>
     </motion.div>
-  )
+  );
 }
 
-function FeatureCard({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
+function FeatureCard({
+  icon,
+  title,
+  desc,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  desc: string;
+}) {
   return (
     <motion.div
       variants={fadeUp}
@@ -244,5 +369,5 @@ function FeatureCard({ icon, title, desc }: { icon: React.ReactNode; title: stri
         </CardContent>
       </Card>
     </motion.div>
-  )
+  );
 }

@@ -1,15 +1,15 @@
 import React from "react";
-import Header from "./components/Header";
-import HomePage from "./components/HomePage";
-import Footer from "./components/Footer";
-
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import BookService from "./pages/BookService";
+import Home from "./pages/Home";
 const App: React.FC = () => {
   return (
-    <div className="flex flex-col min-h-screen">
-      <Header />
-      <HomePage />
-      <Footer />
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/book-service" element={<BookService />} />
+      </Routes>
+    </BrowserRouter>
   );
 };
 
