@@ -11,6 +11,8 @@ import {
   HeartHandshake,
   Star,
   Users,
+  Phone,
+  Clock,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
 import { useForm } from "react-hook-form";
@@ -79,7 +81,6 @@ export function HomePage() {
           your city
         </div>
       </motion.section>
-
       {/* Hero */}
       <section className="mx-auto max-w-6xl px-4 py-10 md:py-16">
         <motion.div
@@ -159,7 +160,6 @@ export function HomePage() {
           </motion.div>
         </motion.div>
       </section>
-
       {/* Stats */}
       <section className="bg-muted/30">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 px-4 py-8 sm:grid-cols-3">
@@ -185,7 +185,6 @@ export function HomePage() {
           />
         </div>
       </section>
-
       {/* Features */}
       <section className="mx-auto max-w-6xl px-4 py-12 md:py-16">
         <motion.h2
@@ -247,7 +246,6 @@ export function HomePage() {
           />
         </motion.div>
       </section>
-
       {/* Join Us CTA */}
       <section id="join-us" className="bg-indigo-50">
         <motion.div
@@ -277,38 +275,133 @@ export function HomePage() {
           </div>
         </motion.div>
       </section>
-
       {/* Phone Number Modal */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Join Our Community</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div>
-              <Label htmlFor="phone">Phone Number</Label>
-              <Input
-                id="phone"
-                {...register("phone")}
-                placeholder="+91 123 456 7890"
-                disabled={isSubmitting}
-              />
-              {errors.phone && (
-                <p className="mt-1 text-sm text-red-600">
-                  {errors.phone.message}
-                </p>
-              )}
+        <DialogContent className="max-w-md rounded-2xl border-0 p-0 shadow-2xl">
+          {/* Header with gradient */}
+          <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-6 pt-8 pb-6">
+            {/* Decorative elements */}
+            <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10" />
+            <div className="absolute -left-4 -bottom-4 h-16 w-16 rounded-full bg-white/10" />
+
+            <DialogHeader className="relative">
+              <div className="flex items-center gap-3 text-white">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm">
+                  <Users className="h-5 w-5" />
+                </div>
+                <div>
+                  <DialogTitle className="text-xl font-semibold text-white">
+                    Join Our Community
+                  </DialogTitle>
+                  <p className="text-indigo-100 text-sm">
+                    Start your professional journey today
+                  </p>
+                </div>
+              </div>
+            </DialogHeader>
+          </div>
+
+          {/* Content */}
+          <div className="p-6">
+            {/* Benefits */}
+            <div className="mb-6 space-y-3">
+              <div className="flex items-center gap-3 text-sm">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                <span>Double industry standard earnings</span>
+              </div>
+              <div className="flex items-center gap-3 text-sm">
+                <Shield className="h-4 w-4 text-emerald-600" />
+                <span>Comprehensive insurance coverage</span>
+              </div>
+              <div className="flex items-center gap-3 text-sm">
+                <Clock className="h-4 w-4 text-emerald-600" />
+                <span>Flexible working hours</span>
+              </div>
             </div>
-            <Button
-              type="submit"
-              className="w-full bg-indigo-600 hover:bg-indigo-700"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? "Submitting..." : "Submit"}
-            </Button>
-          </form>
+
+            {/* Form */}
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              <div className="space-y-2">
+                <Label
+                  htmlFor="phone"
+                  className="flex items-center gap-2 text-sm font-medium"
+                >
+                  <Phone className="h-4 w-4 text-indigo-600" />
+                  Phone Number
+                </Label>
+                <Input
+                  id="phone"
+                  {...register("phone")}
+                  placeholder="+91 123 456 7890"
+                  disabled={isSubmitting}
+                  className="h-12 border-2 focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200"
+                />
+                {errors.phone && (
+                  <p className="text-sm text-red-600 flex items-center gap-1">
+                    {errors.phone.message}
+                  </p>
+                )}
+              </div>
+
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full h-12 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 font-medium text-white shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
+              >
+                {isSubmitting ? (
+                  <div className="flex items-center gap-2">
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                    Submitting...
+                  </div>
+                ) : (
+                  "Get Started Now"
+                )}
+              </Button>
+            </form>
+
+            {/* Footer note */}
+            <div className="mt-4 text-center">
+              <p className="text-xs text-muted-foreground">
+                By submitting, you agree to our{" "}
+                <button className="text-indigo-600 hover:text-indigo-700 underline hover:no-underline transition-all duration-200">
+                  Terms & Conditions
+                </button>
+              </p>
+            </div>
+
+            {/* Trust indicators */}
+            <div className="mt-4 pt-4 border-t border-border/50">
+              <div className="flex items-center justify-center gap-6 text-xs text-muted-foreground">
+                <div className="flex items-center gap-1">
+                  <Shield className="h-3 w-3 text-emerald-500" />
+                  <span>Secure</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Users className="h-3 w-3 text-indigo-500" />
+                  <span>48,000+ Members</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+                  <span>Verified</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Call to action helper */}
+            <div className="mt-4 rounded-lg bg-indigo-50 p-3 border border-indigo-100">
+              <div className="flex items-start gap-2">
+                <Phone className="h-4 w-4 text-indigo-600 mt-0.5" />
+                <div className="text-xs text-indigo-700">
+                  <p className="font-medium">What happens next?</p>
+                  <p>
+                    Our team will call you within 2 hours to get you started
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </DialogContent>
-      </Dialog>
+      </Dialog>{" "}
     </>
   );
 }
