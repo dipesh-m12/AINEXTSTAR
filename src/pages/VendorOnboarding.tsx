@@ -154,8 +154,8 @@ function FileDropzone({
       reason: !isAccepted
         ? `Only ${accept.join(", ")} files are allowed`
         : !sizeOk
-        ? `Max file size ${maxSizeMB}MB`
-        : "",
+          ? `Max file size ${maxSizeMB}MB`
+          : "",
     };
   }
 
@@ -298,16 +298,16 @@ export default function VendorOnboardingBook() {
   ];
 
   const serviceCategories = [
-    { value: "home-cleaning", label: "Home Cleaning" },
-    { value: "plumbing", label: "Plumbing" },
-    { value: "electrical", label: "Electrical" },
-    { value: "carpentry", label: "Carpentry" },
-    { value: "beauty-wellness", label: "Beauty & Wellness" },
-    { value: "appliance-repair", label: "Appliance Repair" },
-    { value: "painting", label: "Painting" },
-    { value: "pest-control", label: "Pest Control" },
-    { value: "ac-service", label: "AC Service" },
-    { value: "gardening", label: "Gardening" },
+    { value: "hair-styling", label: "Hair Styling & Cuts" },
+    { value: "beauty-treatments", label: "Beauty Treatments" },
+    { value: "nail-services", label: "Nail Services" },
+    { value: "massage-therapy", label: "Massage Therapy" },
+    { value: "skincare-facial", label: "Skincare & Facials" },
+    { value: "makeup-artist", label: "Makeup Artist" },
+    { value: "eyebrow-lash", label: "Eyebrow & Lash Services" },
+    { value: "spa-wellness", label: "Spa & Wellness" },
+    { value: "bridal-services", label: "Bridal Services" },
+    { value: "men-grooming", label: "Men's Grooming" },
   ];
 
   const experienceOptions = [
@@ -472,10 +472,10 @@ export default function VendorOnboardingBook() {
         transition={{ duration: 0.6 }}
       >
         <h1 className="bg-clip-text text-transparent text-center bg-gradient-to-b from-neutral-900 to-neutral-700 dark:from-neutral-600 dark:to-white text-balance text-3xl font-semibold tracking-tight md:text-4xl font-sans relative z-20 ">
-          Become a Service Professional
+          Join Our Beauty Professional Network
         </h1>
         <p className="mt-2 text-muted-foreground md:text-lg">
-          Complete your profile to start earning with dignity and respect
+          Connect with clients and grow your beauty business with our platform
         </p>
       </motion.div>
 
@@ -497,7 +497,7 @@ export default function VendorOnboardingBook() {
                   className={cn(
                     "flex h-10 w-10 items-center justify-center rounded-full transition-all duration-300",
                     index <= currentStep
-                      ? "bg-indigo-600 text-white"
+                      ? "bg-teal-600 text-white"
                       : "bg-muted text-muted-foreground"
                   )}
                 >
@@ -511,7 +511,7 @@ export default function VendorOnboardingBook() {
                 <div
                   className={cn(
                     "h-0.5 flex-1 mx-2 transition-all duration-300",
-                    index < currentStep ? "bg-indigo-600" : "bg-muted"
+                    index < currentStep ? "bg-teal-600" : "bg-muted"
                   )}
                 />
               )}
@@ -523,18 +523,17 @@ export default function VendorOnboardingBook() {
   );
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-emerald-50">
       <Toaster richColors position="top-center" />
-      {/* Top value strip */}
       <motion.section
-        className="bg-indigo-600 text-white"
+        className="bg-teal-600 text-white"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.35 }}
       >
         <div className="mx-auto max-w-6xl px-4 py-2 text-center text-sm md:text-base">
-          <strong>Join 48,000+ professionals</strong> — start your journey to
-          better earnings
+          <strong>Join 48,000+ beauty professionals</strong> — start your
+          journey to better earnings in the beauty industry
         </div>
       </motion.section>
       <div className="absolute   top-10 ">
@@ -551,7 +550,7 @@ export default function VendorOnboardingBook() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <Card className="border-2">
+          <Card className="border-2 shadow-lg hover:shadow-xl transition-shadow duration-200">
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
                 {steps[currentStep].icon}
@@ -569,26 +568,27 @@ export default function VendorOnboardingBook() {
                 >
                   <motion.div variants={fadeUp} className="space-y-4">
                     <h3 className="flex items-center gap-2 font-medium">
-                      <Building className="h-4 w-4 text-indigo-600" />
-                      Vendor Type
+                      <Building className="h-4 w-4 text-teal-600" />
+                      Professional Type
                     </h3>
                     <div id="vendorType">
                       <CustomSelect
                         value={formData.vendorType}
                         onValueChange={(value) => setField("vendorType", value)}
-                        placeholder="Select vendor type"
+                        placeholder="Select professional type"
                         error={errors.vendorType}
                       >
                         <SelectItem value="individual">
-                          Individual Professional
+                          Individual Beauty Professional
                         </SelectItem>
                         <SelectItem value="business">
-                          Business/Company
+                          Salon/Beauty Business
                         </SelectItem>
                       </CustomSelect>
                     </div>
                   </motion.div>
 
+                  {/* ... existing form fields with same structure ... */}
                   <Separator />
 
                   <motion.div
@@ -616,14 +616,16 @@ export default function VendorOnboardingBook() {
                     </div>
                     {formData.vendorType === "business" && (
                       <div className="space-y-2">
-                        <Label htmlFor="businessName">Business Name</Label>
+                        <Label htmlFor="businessName">
+                          Salon/Business Name
+                        </Label>
                         <Input
                           id="businessName"
                           value={formData.businessName}
                           onChange={(e) =>
                             setField("businessName", e.target.value)
                           }
-                          placeholder="Enter business name"
+                          placeholder="Enter salon/business name"
                           aria-invalid={!!errors.businessName}
                         />
                         {errors.businessName && (
@@ -635,6 +637,7 @@ export default function VendorOnboardingBook() {
                     )}
                   </motion.div>
 
+                  {/* ... existing phone, email, address, PAN, GSTIN fields remain the same ... */}
                   <motion.div
                     variants={fadeUp}
                     className="grid gap-4 sm:grid-cols-2"
@@ -765,8 +768,8 @@ export default function VendorOnboardingBook() {
                 >
                   <motion.div variants={fadeUp} className="space-y-4">
                     <h3 className="flex items-center gap-2 font-medium">
-                      <Award className="h-4 w-4 text-indigo-600" />
-                      Service Category
+                      <Award className="h-4 w-4 text-teal-600" />
+                      Beauty Service Category
                     </h3>
                     <div id="serviceCategory">
                       <CustomSelect
@@ -774,7 +777,7 @@ export default function VendorOnboardingBook() {
                         onValueChange={(value) =>
                           setField("serviceCategory", value)
                         }
-                        placeholder="Select your primary service category"
+                        placeholder="Select your primary beauty service"
                         error={errors.serviceCategory}
                       >
                         {serviceCategories.map((category) => (
@@ -789,6 +792,7 @@ export default function VendorOnboardingBook() {
                     </div>
                   </motion.div>
 
+                  {/* ... rest of step 1 content remains the same structure ... */}
                   <motion.div
                     variants={fadeUp}
                     className="grid gap-4 sm:grid-cols-2"
@@ -1047,7 +1051,7 @@ export default function VendorOnboardingBook() {
                 >
                   <motion.div variants={fadeUp} className="space-y-4">
                     <h3 className="flex items-center gap-2 font-medium">
-                      <FileText className="h-4 w-4 text-indigo-600" />
+                      <FileText className="h-4 w-4 text-teal-600" />
                       Required Documents
                     </h3>
                     <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
@@ -1214,7 +1218,7 @@ export default function VendorOnboardingBook() {
                 >
                   <motion.div variants={fadeUp}>
                     <h3 className="flex items-center gap-2 font-medium">
-                      <CheckCircle2 className="h-4 w-4 text-indigo-600" />
+                      <CheckCircle2 className="h-4 w-4 text-teal-600" />
                       Review Your Information
                     </h3>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -1514,7 +1518,7 @@ export default function VendorOnboardingBook() {
                   variant="outline"
                   onClick={prevStep}
                   disabled={currentStep === 0}
-                  className="sm:w-auto bg-transparent"
+                  className="sm:w-auto bg-transparent border-teal-200 text-teal-700 hover:bg-teal-50"
                 >
                   Previous
                 </Button>
@@ -1522,7 +1526,7 @@ export default function VendorOnboardingBook() {
                 {currentStep < steps.length - 1 ? (
                   <Button
                     onClick={nextStep}
-                    className="bg-indigo-600 hover:bg-indigo-700 sm:w-auto"
+                    className="bg-teal-600 hover:bg-teal-700 sm:w-auto shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105"
                   >
                     Continue
                   </Button>
@@ -1542,7 +1546,7 @@ export default function VendorOnboardingBook() {
                       }
                       // Simulate submit
                       console.log(
-                        "[v0] Submitted vendor application:",
+                        "[v0] Submitted beauty professional application:",
                         formData
                       );
                       toast.success(
@@ -1550,7 +1554,7 @@ export default function VendorOnboardingBook() {
                       );
                     }}
                     disabled={!formData.agreedToTerms}
-                    className="bg-indigo-600 hover:bg-indigo-700 sm:w-auto"
+                    className="bg-teal-600 hover:bg-teal-700 sm:w-auto shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105"
                   >
                     Submit Application
                   </Button>
@@ -1561,8 +1565,7 @@ export default function VendorOnboardingBook() {
         </motion.div>
       </section>
 
-      {/* Footer CTA */}
-      <section className="bg-indigo-50 mt-12">
+      <section className="bg-teal-50 mt-12">
         <motion.div
           className="mx-auto max-w-6xl px-4 py-8 text-center"
           initial={{ opacity: 0, y: 20 }}
@@ -1572,19 +1575,20 @@ export default function VendorOnboardingBook() {
         >
           <h2 className="text-xl font-semibold md:text-2xl">Need Help?</h2>
           <p className="mt-2 text-muted-foreground">
-            Our team is here to support you through the onboarding process
+            Our team is here to support you through the beauty professional
+            onboarding process
           </p>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <Button
               variant="outline"
-              className="flex items-center gap-2 bg-transparent"
+              className="flex items-center gap-2 bg-transparent border-teal-200 text-teal-700 hover:bg-teal-50"
             >
               <Phone className="h-4 w-4" />
               Call Support
             </Button>
             <Button
               variant="outline"
-              className="flex items-center gap-2 bg-transparent"
+              className="flex items-center gap-2 bg-transparent border-teal-200 text-teal-700 hover:bg-teal-50"
             >
               <Mail className="h-4 w-4" />
               Email Us
@@ -1592,6 +1596,24 @@ export default function VendorOnboardingBook() {
           </div>
         </motion.div>
       </section>
+
+      <div className="fixed top-10 left-10 opacity-20 pointer-events-none">
+        <div className="w-20 h-20 bg-teal-200 rounded-full animate-pulse" />
+      </div>
+      <div className="fixed bottom-10 right-10 opacity-20 pointer-events-none">
+        <div
+          className="w-16 h-16 bg-emerald-200 rounded-full animate-pulse"
+          style={{ animationDelay: "1s" }}
+        />
+      </div>
+      <div className="fixed top-1/3 right-20 opacity-20 pointer-events-none">
+        <div
+          className="w-12 h-12 bg-teal-300 rounded-full animate-pulse"
+          style={{ animationDelay: "2s" }}
+        />
+      </div>
     </div>
   );
 }
+
+

@@ -7,8 +7,6 @@ import {
   X,
   SlidersHorizontal,
   TrendingUp,
-  Award,
-  DollarSign,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,6 +33,84 @@ import {
 } from "@/components/ui/sheet";
 import { MOCK_SERVICES_WITH_DISTANCE, CATEGORIES } from "@/lib/mock-service";
 import type { Service, SortOption, UserLocation } from "@/lib/mock-service";
+import { useNavigate } from "react-router-dom";
+import BookingModal, { type BookingFormData } from "@/components/BookingModal";
+
+// Helper function to add 30 minutes to a time string
+const add30Minutes = (time: string): string => {
+  const [hours, minutes] = time.split(":").map(Number);
+  let newHours = hours;
+  let newMinutes = minutes + 30;
+
+  if (newMinutes >= 60) {
+    newHours += 1;
+    newMinutes -= 60;
+  }
+
+  return `${newHours.toString().padStart(2, "0")}:${newMinutes.toString().padStart(2, "0")}`;
+};
+
+// Ranking algorithm implementation
+const calculateRelevanceScore = (service: Service, query: string): number => {
+  if (!query) return 0.5; // Default relevance for discovery mode
+
+  const q = query.toLowerCase().trim();
+  let textScore = 0;
+
+  // Text-based matching
+  if (service.name.toLowerCase() === q) textScore = 1.0;
+  else if (service.name.toLowerCase().startsWith(q)) textScore = 0.8;
+  else if (service.name.toLowerCase().includes(q)) textScore = 0.7;
+  else if (service.category.toLowerCase().includes(q)) textScore = 0.6;
+  else if (service.tags?.some((tag: string) => tag.toLowerCase().includes(q)))
+    textScore = 0.5;
+  else if (service.provider_name?.toLowerCase().includes(q)) textScore = 0.4;
+
+  // Simple typo tolerance
+  if (textScore === 0) {
+    const queryWords = q.split(" ");
+    const nameWords = service.name.toLowerCase().split(" ");
+    for (const qWord of queryWords) {
+      for (const nWord of nameWords) {
+        if (Math.abs(qWord.length - nWord.length) <= 1) {
+          let differences = 0;
+          const maxLen = Math.max(qWord.length, nWord.length);
+          for (let i = 0; i < maxLen; i++) {
+            if (qWord[i] !== nWord[i]) differences++;
+          }
+          if (differences <= 1) textScore = Math.max(textScore, 0.3);
+        }
+      }
+    }
+  }
+
+  const geoScore = Math.exp(-(service.distance || 5) / 5); // Decay beyond 5km
+  const ratingScore =
+    (service.rating / 5) * (Math.log1p(service.rating_count) / Math.log1p(200));
+  const priceScore = 1 - (service.price.min / 3000); // Normalize price (lower is better)
+  const popularityScore = service.popularity / 100;
+  const availabilityScore = service.available_today ? 1 : 0.5;
+
+  // Weighted composite score
+  const weights = {
+    text: 0.4,
+    geo: 0.2,
+    rating: 0.15,
+    price: 0.1,
+    popularity: 0.1,
+    availability: 0.05,
+  };
+
+  return (
+    weights.text * textScore +
+    weights.geo * geoScore +
+    weights.rating * ratingScore +
+    weights.price * priceScore +
+    weights.popularity * popularityScore +
+    weights.availability * availabilityScore
+  );
+};
+
 export default function BookServicePage() {
   // UI State
   const [query, setQuery] = useState<string>("");
@@ -49,6 +125,10 @@ export default function BookServicePage() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [showFilters, setShowFilters] = useState<boolean>(false);
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [locationError, setLocationError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   // Debounced query
   const [debouncedQuery, setDebouncedQuery] = useState<string>(query);
@@ -60,93 +140,54 @@ export default function BookServicePage() {
   // Location handling
   const getLocation = () => {
     if (!navigator.geolocation) {
-      alert("Geolocation is not supported by this browser.");
+      setLocationError("Geolocation is not supported by this browser.");
+      setUserLocation({ lat: 12.9716, lng: 77.5946 }); // Fallback to Bangalore
       return;
     }
 
+    setIsLoading(true);
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setUserLocation({
           lat: position.coords.latitude,
           lng: position.coords.longitude,
         });
-        console.log(
-          "Location updated:",
-          position.coords.latitude,
-          position.coords.longitude
-        );
+        setLocationError(null);
+        setIsLoading(false);
       },
       (error) => {
         console.error("Error getting location:", error);
-        // Fallback to Bangalore coordinates
-        setUserLocation({ lat: 12.9716, lng: 77.5946 });
+        setLocationError("Unable to fetch location. Using default location.");
+        setUserLocation({ lat: 12.9716, lng: 77.5946 }); // Fallback to Bangalore
+        setIsLoading(false);
       }
     );
   };
 
-  // Ranking algorithm implementation
-  const calculateRelevanceScore = (service: Service, query: string): number => {
-    if (!query) return 0.5; // Default relevance for discovery mode
+  // Handle booking actions
+  const handleBookNow = (service: Service) => {
+    setSelectedService(service);
+    setIsBookingOpen(true);
+  };
 
-    const q = query.toLowerCase().trim();
-    let textScore = 0;
+  const handleBookingSubmit = (bookingData: BookingFormData) => {
+    if (!selectedService) return;
 
-    // Exact match in name
-    if (service.name.toLowerCase() === q) textScore = 1.0;
-    // Prefix match in name
-    else if (service.name.toLowerCase().startsWith(q)) textScore = 0.8;
-    // Contains match in name
-    else if (service.name.toLowerCase().includes(q)) textScore = 0.7;
-    // Category match
-    else if (service.category.toLowerCase().includes(q)) textScore = 0.6;
-    // Tag match
-    else if (service.tags?.some((tag: string) => tag.toLowerCase().includes(q)))
-      textScore = 0.5;
-    // Provider match
-    else if (service.provider_name?.toLowerCase().includes(q)) textScore = 0.4;
-
-    // Simple typo tolerance (basic implementation)
-    if (textScore === 0) {
-      const queryWords = q.split(" ");
-      const nameWords = service.name.toLowerCase().split(" ");
-      for (const qWord of queryWords) {
-        for (const nWord of nameWords) {
-          if (Math.abs(qWord.length - nWord.length) <= 1) {
-            let differences = 0;
-            const maxLen = Math.max(qWord.length, nWord.length);
-            for (let i = 0; i < maxLen; i++) {
-              if (qWord[i] !== nWord[i]) differences++;
-            }
-            if (differences <= 1) textScore = Math.max(textScore, 0.3);
-          }
-        }
-      }
-    }
-
-    const geoScore = Math.exp(-(service.distance || 5) / 5); // Decay beyond 5km
-    const ratingScore =
-      (service.rating / 5) *
-      (Math.log1p(service.rating_count) / Math.log1p(200));
-    const popularityScore = service.popularity / 100;
-    const availabilityScore = service.available_today ? 1 : 0.5;
-
-    // Weighted composite score
-    const weights = {
-      text: 0.4,
-      geo: 0.2,
-      rating: 0.15,
-      price: 0.1,
-      popularity: 0.1,
-      availability: 0.05,
+    const booking = {
+      id: `booking_${Date.now()}`,
+      service_id: selectedService.id,
+      service_name: selectedService.name,
+      provider_name: selectedService.provider_name,
+      price: selectedService.price.min,
+      address: bookingData.address,
+      phone: bookingData.phone,
+      notes: bookingData.notes,
+      slot_start: `${bookingData.date}T${bookingData.time}:00`,
+      slot_end: `${bookingData.date}T${add30Minutes(bookingData.time)}:00`,
+      status: "PENDING" as const,
     };
 
-    return (
-      weights.text * textScore +
-      weights.geo * geoScore +
-      weights.rating * ratingScore +
-      weights.popularity * popularityScore +
-      weights.availability * availabilityScore
-    );
+    navigate("/checkout", { state: { booking } });
   };
 
   // Check if any filters are applied or user is searching/sorting
@@ -162,35 +203,26 @@ export default function BookServicePage() {
       sort !== "relevance"
     );
   }, [
+    debouncedQuery,
     selectedCategories,
     priceRange,
     minRating,
     maxDistance,
     availableToday,
-    debouncedQuery,
     sort,
   ]);
 
   // Filter and sort services
   const filteredServices = useMemo(() => {
     const filtered = MOCK_SERVICES_WITH_DISTANCE.filter((service) => {
-      // Category filter
       const categoryMatch =
         selectedCategories.includes("All") ||
         selectedCategories.includes(service.category);
-
-      // Price filter
       const priceMatch =
         service.price.min >= priceRange[0] &&
         service.price.max <= priceRange[1];
-
-      // Rating filter
       const ratingMatch = service.rating >= minRating;
-
-      // Distance filter
       const distanceMatch = (service.distance || 0) <= maxDistance;
-
-      // Availability filter
       const availabilityMatch = !availableToday || service.available_today;
 
       return (
@@ -202,7 +234,6 @@ export default function BookServicePage() {
       );
     });
 
-    // Apply sorting
     filtered.sort((a, b) => {
       switch (sort) {
         case "price_asc":
@@ -216,11 +247,12 @@ export default function BookServicePage() {
         case "popularity":
           return b.popularity - a.popularity;
         case "relevance":
-        default: {
-          const scoreA = calculateRelevanceScore(a, debouncedQuery);
-          const scoreB = calculateRelevanceScore(b, debouncedQuery);
-          return scoreB - scoreA || (a.distance || 0) - (b.distance || 0);
-        }
+        default:
+          {
+            const scoreA = calculateRelevanceScore(a, debouncedQuery);
+            const scoreB = calculateRelevanceScore(b, debouncedQuery);
+            return scoreB - scoreA || (a.distance || 0) - (b.distance || 0);
+          }
       }
     });
 
@@ -278,9 +310,8 @@ export default function BookServicePage() {
         if (filtered.includes(category)) {
           const newCategories = filtered.filter((c) => c !== category);
           return newCategories.length === 0 ? ["All"] : newCategories;
-        } else {
-          return [...filtered, category];
         }
+        return [...filtered, category];
       });
     }
   };
@@ -339,6 +370,10 @@ export default function BookServicePage() {
           <Card
             key={service.id}
             className="min-w-[280px] hover:shadow-md transition-shadow cursor-pointer"
+            onClick={() => handleBookNow(service)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === "Enter" && handleBookNow(service)}
           >
             <CardContent className="p-4">
               <div className="flex justify-between items-start mb-2">
@@ -371,7 +406,6 @@ export default function BookServicePage() {
   const ServiceCard = ({ service }: { service: Service; index: number }) => (
     <Card className="group h-full hover:shadow-lg transition-all duration-200 hover:border-indigo-200">
       <CardContent className="p-6 h-full flex flex-col">
-        {/* Header */}
         <div className="flex items-start justify-between mb-3">
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold text-gray-900 text-lg leading-tight mb-1 line-clamp-2">
@@ -390,7 +424,6 @@ export default function BookServicePage() {
           </Badge>
         </div>
 
-        {/* Tags */}
         <div className="flex flex-wrap gap-1.5 mb-4">
           <Badge
             variant="outline"
@@ -414,7 +447,6 @@ export default function BookServicePage() {
           )}
         </div>
 
-        {/* Location & Distance */}
         <div className="flex items-center gap-4 mb-4 text-sm text-gray-500">
           <div className="flex items-center gap-1">
             <MapPin className="h-3 w-3" />
@@ -424,7 +456,6 @@ export default function BookServicePage() {
           <span>{service.distance} km away</span>
         </div>
 
-        {/* Footer */}
         <div className="flex items-center justify-between pt-4 border-t border-gray-100 mt-auto">
           <div>
             <div className="flex items-baseline gap-1">
@@ -439,7 +470,11 @@ export default function BookServicePage() {
               {service.rating_count} reviews
             </div>
           </div>
-          <Button className="bg-indigo-600 hover:bg-indigo-700">
+          <Button
+            className="bg-indigo-600 hover:bg-indigo-700"
+            onClick={() => handleBookNow(service)}
+            aria-label={`Book ${service.name}`}
+          >
             Book Now
           </Button>
         </div>
@@ -449,7 +484,6 @@ export default function BookServicePage() {
 
   const FilterPanel = ({ className = "" }: { className?: string }) => (
     <div className={`space-y-6 ${className}`}>
-      {/* Categories */}
       <div>
         <h4 className="text-sm font-medium text-gray-900 mb-3">Categories</h4>
         <div className="space-y-3">
@@ -459,6 +493,7 @@ export default function BookServicePage() {
                 id={`category-${category}`}
                 checked={selectedCategories.includes(category)}
                 onCheckedChange={() => toggleCategory(category)}
+                aria-label={`Select ${category} category`}
               />
               <Label
                 htmlFor={`category-${category}`}
@@ -471,17 +506,17 @@ export default function BookServicePage() {
         </div>
       </div>
 
-      {/* Price Range */}
       <div>
         <h4 className="text-sm font-medium text-gray-900 mb-3">Price Range</h4>
         <div className="px-2">
           <Slider
-            value={[priceRange[1]]}
-            onValueChange={(value) => setPriceRange([priceRange[0], value[0]])}
+            value={priceRange}
+            onValueChange={(value) => setPriceRange(value as [number, number])}
             max={3000}
             min={399}
             step={50}
             className="w-full"
+            range
           />
           <div className="flex justify-between mt-2 text-xs text-gray-500">
             <span>₹{priceRange[0]}</span>
@@ -490,7 +525,6 @@ export default function BookServicePage() {
         </div>
       </div>
 
-      {/* Rating */}
       <div>
         <h4 className="text-sm font-medium text-gray-900 mb-3">
           Minimum Rating
@@ -498,6 +532,7 @@ export default function BookServicePage() {
         <RadioGroup
           value={minRating.toString()}
           onValueChange={(value) => setMinRating(Number(value))}
+          aria-label="Minimum rating filter"
         >
           {[0, 3, 4, 4.5].map((rating) => (
             <div key={rating} className="flex items-center space-x-2">
@@ -516,12 +551,12 @@ export default function BookServicePage() {
         </RadioGroup>
       </div>
 
-      {/* Distance */}
       <div>
         <h4 className="text-sm font-medium text-gray-900 mb-3">Distance</h4>
         <Select
           value={maxDistance.toString()}
           onValueChange={(value) => setMaxDistance(Number(value))}
+          aria-label="Maximum distance filter"
         >
           <SelectTrigger>
             <SelectValue />
@@ -535,7 +570,6 @@ export default function BookServicePage() {
         </Select>
       </div>
 
-      {/* Availability */}
       <div className="flex items-center justify-between">
         <Label htmlFor="available-today" className="text-sm text-gray-700">
           Available today
@@ -544,12 +578,17 @@ export default function BookServicePage() {
           id="available-today"
           checked={availableToday}
           onCheckedChange={setAvailableToday}
+          aria-label="Available today toggle"
         />
       </div>
 
-      {/* Clear Filters */}
       {activeFiltersCount > 0 && (
-        <Button variant="outline" onClick={clearAllFilters} className="w-full">
+        <Button
+          variant="outline"
+          onClick={clearAllFilters}
+          className="w-full"
+          aria-label="Clear all filters"
+        >
           Clear all filters
         </Button>
       )}
@@ -558,12 +597,14 @@ export default function BookServicePage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-40">
+
+      {/* Professional Clean Header */}
+      <div className="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
         <div className="mx-auto max-w-7xl px-4 py-4 sm:py-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            {/* Clean Title Section */}
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 lg:text-3xl">
+              <h1 className="text-2xl sm:text-3xl font-semibold text-gray-900 lg:text-3xl">
                 Find Local Services
               </h1>
               <p className="text-gray-600 mt-1 text-sm sm:text-base">
@@ -571,14 +612,15 @@ export default function BookServicePage() {
               </p>
             </div>
 
-            {/* Search Bar */}
+            {/* Clean Search Section */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:w-auto">
+              {/* Simple Search Bar */}
               <div className="relative w-full sm:w-80">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 <Input
                   type="text"
                   placeholder="Search haircut, cleaning, repair..."
-                  className="pl-10 pr-10"
+                  className="pl-10 pr-10 h-11 border-gray-300 focus:border-gray-400 focus:ring-gray-400"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
@@ -594,17 +636,18 @@ export default function BookServicePage() {
                 )}
               </div>
 
+              {/* Clean Action Buttons */}
               <div className="flex gap-2">
                 {/* Desktop Filter Button */}
                 <Button
                   variant="outline"
                   onClick={() => setShowFilters(!showFilters)}
-                  className="hidden lg:flex items-center gap-2"
+                  className="hidden lg:flex items-center gap-2 h-11 border-gray-300 hover:bg-gray-50"
                 >
                   <SlidersHorizontal className="h-4 w-4" />
                   Filters
                   {activeFiltersCount > 0 && (
-                    <Badge className="ml-1 bg-indigo-600 text-white">
+                    <Badge className="ml-1 bg-blue-600 text-white">
                       {activeFiltersCount}
                     </Badge>
                   )}
@@ -615,12 +658,12 @@ export default function BookServicePage() {
                   <SheetTrigger asChild>
                     <Button
                       variant="outline"
-                      className="lg:hidden flex items-center gap-2"
+                      className="lg:hidden flex items-center gap-2 h-11 border-gray-300 hover:bg-gray-50"
                     >
                       <Filter className="h-4 w-4" />
                       Filters
                       {activeFiltersCount > 0 && (
-                        <Badge className="ml-1 bg-indigo-600 text-white">
+                        <Badge className="ml-1 bg-blue-600 text-white">
                           {activeFiltersCount}
                         </Badge>
                       )}
@@ -636,10 +679,11 @@ export default function BookServicePage() {
                   </SheetContent>
                 </Sheet>
 
+                {/* Location Button */}
                 <Button
                   variant="outline"
                   onClick={getLocation}
-                  className="flex items-center gap-2"
+                  className="flex items-center gap-2 h-11 border-gray-300 hover:bg-gray-50"
                 >
                   <MapPin className="h-4 w-4" />
                   <span className="hidden sm:inline">Location</span>
@@ -647,12 +691,33 @@ export default function BookServicePage() {
               </div>
             </div>
           </div>
+
+          {/* Subtle Status Indicators */}
+          {(userLocation || query || activeFiltersCount > 0) && (
+            <div className="mt-4 flex flex-wrap gap-2 justify-center lg:justify-start">
+              {userLocation && (
+                <Badge variant="secondary" className="bg-green-50 text-green-700 border-green-200">
+                  📍 Location detected
+                </Badge>
+              )}
+              {query && (
+                <Badge variant="secondary" className="bg-blue-50 text-blue-700 border-blue-200">
+                  🔍 Searching: "{query.slice(0, 20)}{query.length > 20 ? '...' : ''}"
+                </Badge>
+              )}
+              {activeFiltersCount > 0 && (
+                <Badge variant="secondary" className="bg-gray-50 text-gray-700 border-gray-200">
+                  🔧 {activeFiltersCount} filter{activeFiltersCount > 1 ? 's' : ''} active
+                </Badge>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
+
       <div className="mx-auto max-w-7xl px-4 py-6">
         <div className="flex gap-6">
-          {/* Desktop Filters Panel */}
           {showFilters && (
             <div className="hidden lg:block w-72 flex-shrink-0">
               <Card className="sticky top-24">
@@ -666,6 +731,7 @@ export default function BookServicePage() {
                       size="sm"
                       onClick={() => setShowFilters(false)}
                       className="h-6 w-6 p-0"
+                      aria-label="Close filters"
                     >
                       <X className="h-4 w-4" />
                     </Button>
@@ -676,9 +742,7 @@ export default function BookServicePage() {
             </div>
           )}
 
-          {/* Main Content */}
           <div className="flex-1 min-w-0">
-            {/* Sort Bar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
               <div className="flex items-center gap-4">
                 <span className="text-sm text-gray-600">
@@ -697,6 +761,7 @@ export default function BookServicePage() {
               <Select
                 value={sort}
                 onValueChange={(value: SortOption) => setSort(value)}
+                aria-label="Sort services"
               >
                 <SelectTrigger className="w-full sm:w-48">
                   <SelectValue />
@@ -712,33 +777,16 @@ export default function BookServicePage() {
               </Select>
             </div>
 
-            {/* Discovery Rails - Only show when no active filters */}
             {discoveryRails && (
               <div className="mb-8">
-                <DiscoveryRail
-                  title="Near You"
-                  services={discoveryRails.nearYou}
-                  icon={MapPin}
-                />
                 <DiscoveryRail
                   title="Trending Now"
                   services={discoveryRails.trending}
                   icon={TrendingUp}
                 />
-                <DiscoveryRail
-                  title="Top Rated"
-                  services={discoveryRails.topRated}
-                  icon={Award}
-                />
-                <DiscoveryRail
-                  title="Budget Friendly"
-                  services={discoveryRails.budgetPicks}
-                  icon={DollarSign}
-                />
               </div>
             )}
 
-            {/* Results */}
             <div className="min-h-[400px]">
               {isLoading ? (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -759,55 +807,61 @@ export default function BookServicePage() {
                     </Card>
                   ))}
                 </div>
-              ) : (
-                <>
-                  {filteredServices.length === 0 ? (
-                    <Card className="text-center p-12">
-                      <CardContent className="p-0">
-                        <div className="mx-auto w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                          <Search className="h-8 w-8 text-gray-400" />
-                        </div>
-                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                          No services found
-                        </h3>
-                        <p className="text-gray-600 mb-4">
-                          Try adjusting your filters or search terms
-                        </p>
-                        <div className="flex flex-wrap gap-2 justify-center">
-                          <Button
-                            variant="outline"
-                            onClick={() => setQuery("")}
-                          >
-                            Clear search
-                          </Button>
-                          <Button
-                            onClick={clearAllFilters}
-                            className="bg-indigo-100 text-indigo-700 hover:bg-indigo-200"
-                          >
-                            Reset filters
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ) : (
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                      {filteredServices.map((service, idx) => (
-                        <ServiceCard
-                          key={service.id}
-                          service={service}
-                          index={idx}
-                        />
-                      ))}
+              ) : filteredServices.length === 0 ? (
+                <Card className="text-center p-12">
+                  <CardContent className="p-0">
+                    <div className="mx-auto w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                      <Search className="h-8 w-8 text-gray-400" />
                     </div>
-                  )}
-                </>
+                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                      No services found
+                    </h3>
+                    <p className="text-gray-600 mb-4">
+                      Try adjusting your filters or search terms
+                    </p>
+                    <div className="flex flex-wrap gap-2 justify-center">
+                      <Button
+                        variant="outline"
+                        onClick={() => setQuery("")}
+                        aria-label="Clear search"
+                      >
+                        Clear search
+                      </Button>
+                      <Button
+                        onClick={clearAllFilters}
+                        className="bg-indigo-100 text-indigo-700 hover:bg-indigo-200"
+                        aria-label="Reset filters"
+                      >
+                        Reset filters
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {filteredServices.map((service, idx) => (
+                    <ServiceCard
+                      key={service.id}
+                      service={service}
+                      index={idx}
+                    />
+                  ))}
+                </div>
               )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Custom styles for scrollbar hide */}
+      {selectedService && (
+        <BookingModal
+          service={selectedService}
+          isOpen={isBookingOpen}
+          onClose={() => setIsBookingOpen(false)}
+          onBookingSubmit={handleBookingSubmit}
+        />
+      )}
+
       <style jsx global>{`
         .scrollbar-hide {
           -ms-overflow-style: none;
