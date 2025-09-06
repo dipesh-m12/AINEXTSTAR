@@ -1,4 +1,3 @@
-import React from "react";
 import { useLocation } from "react-router-dom";
 import { Check, MapPin, Clock, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,7 +15,7 @@ export default function BookingSuccess() {
             <h2 className="text-xl font-bold text-gray-900 mb-4">
               No Booking Found
             </h2>
-            <Button onClick={() => window.location.href = "/book-service"}>
+            <Button onClick={() => (window.location.href = "/book-service")}>
               Book a Service
             </Button>
           </CardContent>
@@ -60,15 +59,17 @@ export default function BookingSuccess() {
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 text-gray-500" />
               <span className="text-sm">
-                {new Date(booking.slot_start).toLocaleDateString('en-IN', {
-                  weekday: 'long',
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric'
-                })} at {new Date(booking.slot_start).toLocaleTimeString('en-IN', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  hour12: true
+                {new Date(booking.slot_start).toLocaleDateString("en-IN", {
+                  weekday: "long",
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })}{" "}
+                at{" "}
+                {new Date(booking.slot_start).toLocaleTimeString("en-IN", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: true,
                 })}
               </span>
             </div>
@@ -81,11 +82,17 @@ export default function BookingSuccess() {
               <span className="text-sm">{booking.phone}</span>
             </div>
           </div>
-          <Button className="w-full mt-6" onClick={() => window.location.href = "/profile"}>
-            Profile 
+          <Button
+            className="w-full mt-6"
+            onClick={() => (window.location.href = "/profile")}
+          >
+            Profile
           </Button>
 
-          <Button className="w-full mt-6" onClick={() => window.location.href = "/book-service"}>
+          <Button
+            className="w-full mt-6"
+            onClick={() => (window.location.href = "/book-service")}
+          >
             Book Another Service
           </Button>
         </CardContent>

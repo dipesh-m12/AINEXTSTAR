@@ -1,16 +1,17 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState } from "react";
 
 const useGSalonData = () => {
   const [salons, setSalons] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<any>(null);
 
   useEffect(() => {
     const GOOGLE_API_KEY = "AIzaSyAuNxa7SCmjyb7k2P3tRXc3vZg5zs7THuc";
 
-    const fetchSalons = async (latitude, longitude) => {
+    const fetchSalons = async (latitude: any, longitude: any) => {
       try {
-        let allSalons = [];
+        let allSalons: any[] = [];
 
         // Search 1: Nearby Search for beauty-related places
         try {
@@ -110,7 +111,7 @@ const useGSalonData = () => {
           const hasName = place.name && !place.name.includes("Unnamed");
 
           // Check if it's a relevant salon type
-          const isRelevantType = place.types.some((type) =>
+          const isRelevantType = place.types.some((type: any) =>
             ["beauty_salon", "hair_care", "spa"].includes(type)
           );
 
@@ -144,7 +145,7 @@ const useGSalonData = () => {
             "route",
             "street_address",
           ];
-          const notGenericLocation = !place.types.some((type) =>
+          const notGenericLocation = !place.types.some((type: any) =>
             excludeTypes.includes(type)
           );
 
@@ -192,9 +193,9 @@ const useGSalonData = () => {
 
         console.log("Final number of salons found:", sortedSalons.length);
 
-        setSalons(sortedSalons);
+        setSalons(sortedSalons as any);
         setError(null);
-      } catch (err) {
+      } catch (err: any) {
         console.error("Error fetching salons:", err);
         setError(err.message);
       } finally {
@@ -203,7 +204,7 @@ const useGSalonData = () => {
     };
 
     // Helper function to determine salon type
-    const getSalonType = (types) => {
+    const getSalonType = (types: any) => {
       if (types.includes("hair_care")) return "Hair Salon";
       if (types.includes("beauty_salon")) return "Beauty Salon";
       if (types.includes("spa")) return "Spa";
@@ -211,7 +212,7 @@ const useGSalonData = () => {
     };
 
     // Calculate distance between two coordinates (Haversine formula)
-    const calculateDistance = (lat1, lon1, lat2, lon2) => {
+    const calculateDistance = (lat1: any, lon1: any, lat2: any, lon2: any) => {
       const R = 6371e3; // Earth's radius in meters
       const φ1 = (lat1 * Math.PI) / 180;
       const φ2 = (lat2 * Math.PI) / 180;

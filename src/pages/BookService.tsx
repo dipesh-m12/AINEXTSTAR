@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState, useEffect, useMemo } from "react";
 import {
   Search,
@@ -48,7 +49,9 @@ const add30Minutes = (time: string): string => {
     newMinutes -= 60;
   }
 
-  return `${newHours.toString().padStart(2, "0")}:${newMinutes.toString().padStart(2, "0")}`;
+  return `${newHours.toString().padStart(2, "0")}:${newMinutes
+    .toString()
+    .padStart(2, "0")}`;
 };
 
 // Ranking algorithm implementation
@@ -88,7 +91,7 @@ const calculateRelevanceScore = (service: Service, query: string): number => {
   const geoScore = Math.exp(-(service.distance || 5) / 5); // Decay beyond 5km
   const ratingScore =
     (service.rating / 5) * (Math.log1p(service.rating_count) / Math.log1p(200));
-  const priceScore = 1 - (service.price.min / 3000); // Normalize price (lower is better)
+  const priceScore = 1 - service.price.min / 3000; // Normalize price (lower is better)
   const popularityScore = service.popularity / 100;
   const availabilityScore = service.available_today ? 1 : 0.5;
 
@@ -128,7 +131,7 @@ export default function BookServicePage() {
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<Service | null>(null);
-  const [locationError, setLocationError] = useState<string | null>(null);
+  const [, setLocationError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   // Debounced query
@@ -248,12 +251,11 @@ export default function BookServicePage() {
         case "popularity":
           return b.popularity - a.popularity;
         case "relevance":
-        default:
-          {
-            const scoreA = calculateRelevanceScore(a, debouncedQuery);
-            const scoreB = calculateRelevanceScore(b, debouncedQuery);
-            return scoreB - scoreA || (a.distance || 0) - (b.distance || 0);
-          }
+        default: {
+          const scoreA = calculateRelevanceScore(a, debouncedQuery);
+          const scoreB = calculateRelevanceScore(b, debouncedQuery);
+          return scoreB - scoreA || (a.distance || 0) - (b.distance || 0);
+        }
       }
     });
 
@@ -517,7 +519,7 @@ export default function BookServicePage() {
             min={299}
             step={50}
             className="w-full"
-            range
+            // range
           />
           <div className="flex justify-between mt-2 text-xs text-gray-500">
             <span>₹{priceRange[0]}</span>
@@ -598,7 +600,6 @@ export default function BookServicePage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-
       {/* Professional Clean Header */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
         <div className="mx-auto max-w-7xl px-4 py-4 sm:py-6">
@@ -707,25 +708,35 @@ export default function BookServicePage() {
           {(userLocation || query || activeFiltersCount > 0) && (
             <div className="mt-4 flex flex-wrap gap-2 justify-center lg:justify-start">
               {userLocation && (
-                <Badge variant="secondary" className="bg-green-50 text-green-700 border-green-200">
+                <Badge
+                  variant="secondary"
+                  className="bg-green-50 text-green-700 border-green-200"
+                >
                   📍 Location detected
                 </Badge>
               )}
               {query && (
-                <Badge variant="secondary" className="bg-teal-50 text-teal-700 border-teal-200">
-                  🔍 Searching: "{query.slice(0, 20)}{query.length > 20 ? '...' : ''}"
+                <Badge
+                  variant="secondary"
+                  className="bg-teal-50 text-teal-700 border-teal-200"
+                >
+                  🔍 Searching: "{query.slice(0, 20)}
+                  {query.length > 20 ? "..." : ""}"
                 </Badge>
               )}
               {activeFiltersCount > 0 && (
-                <Badge variant="secondary" className="bg-gray-50 text-gray-700 border-gray-200">
-                  🔧 {activeFiltersCount} filter{activeFiltersCount > 1 ? 's' : ''} active
+                <Badge
+                  variant="secondary"
+                  className="bg-gray-50 text-gray-700 border-gray-200"
+                >
+                  🔧 {activeFiltersCount} filter
+                  {activeFiltersCount > 1 ? "s" : ""} active
                 </Badge>
               )}
             </div>
           )}
         </div>
       </div>
-
 
       <div className="mx-auto max-w-7xl px-4 py-6">
         <div className="flex gap-6">
@@ -872,22 +883,6 @@ export default function BookServicePage() {
           onBookingSubmit={handleBookingSubmit}
         />
       )}
-
-      <style jsx global>{`
-        .scrollbar-hide {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-        .scrollbar-hide::-webkit-scrollbar {
-          display: none;
-        }
-        .line-clamp-2 {
-          overflow: hidden;
-          display: -webkit-box;
-          -webkit-box-orient: vertical;
-          -webkit-line-clamp: 2;
-        }
-      `}</style>
     </div>
   );
 }

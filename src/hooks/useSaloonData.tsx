@@ -1,19 +1,20 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState } from "react";
 
 const useSalonData = () => {
-  const [salons, setSalons] = useState([]);
+  const [salons, setSalons] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<any>(null);
 
   useEffect(() => {
-    const fetchSalons = async (latitude, longitude) => {
+    const fetchSalons = async (latitude: any, longitude: any) => {
       try {
         // console.log(
         //   `Fetching salons for coordinates: ${latitude}, ${longitude}`
         // );
 
         const LOCATIONIQ_API_KEY = "pk.9877a9aedb892742d5a8e46d4d022d60";
-        let allSalons = [];
+        let allSalons: any[] = [];
 
         // Search 1: Nearby places with larger radius and more tags
         try {
@@ -185,7 +186,7 @@ const useSalonData = () => {
               place.address?.display_name ||
               "Address not available",
             phone: place.phone || place.address?.phone || "Not available",
-            type: getSalonType(place.tag_type, place.type, place.class),
+            type: getSalonType(place.tag_type, place.type),
             distance: Math.round(distance),
             lat: parseFloat(place.lat),
             lng: parseFloat(place.lon),
@@ -216,7 +217,7 @@ const useSalonData = () => {
 
         setSalons(sortedSalons);
         setError(null);
-      } catch (err) {
+      } catch (err: any) {
         console.error("Error fetching salons:", err);
         setError(err.message);
       } finally {
@@ -225,7 +226,7 @@ const useSalonData = () => {
     };
 
     // Helper function to determine salon type
-    const getSalonType = (tagType, type, classType) => {
+    const getSalonType = (tagType: any, type: any) => {
       if (tagType === "hairdresser" || type === "hairdresser")
         return "Hair Salon";
       if (tagType === "beauty" || type === "beauty") return "Beauty Salon";
@@ -238,7 +239,7 @@ const useSalonData = () => {
     };
 
     // Calculate distance between two coordinates (Haversine formula)
-    const calculateDistance = (lat1, lon1, lat2, lon2) => {
+    const calculateDistance = (lat1: any, lon1: any, lat2: any, lon2: any) => {
       const R = 6371e3; // Earth's radius in meters
       const φ1 = (lat1 * Math.PI) / 180;
       const φ2 = (lat2 * Math.PI) / 180;

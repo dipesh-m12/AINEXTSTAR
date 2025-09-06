@@ -152,7 +152,9 @@
   --muted: oklch(0.96 0.01 180); /* Very light sage muted */
   --muted-foreground: oklch(0.5 0 0); /* Medium gray */
   --accent: oklch(0.65 0.08 200); /* Soft blue-green accent */
-  --accent-foreground: oklch(39.969% 0.07216 180.014); /* White text on accent */
+  --accent-foreground: oklch(
+    39.969% 0.07216 180.014
+  ); /* White text on accent */
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.9 0.02 180); /* Light sage border */
@@ -355,4 +357,8 @@
   );
   background-size: 200% 100%;
   animation: shimmer 2s infinite;
+}
+
+body {
+  font-family: "Lato", sans-serif;
 }
