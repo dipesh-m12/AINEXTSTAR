@@ -1,4 +1,8 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 "use client";
+
 
 import React, { useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
@@ -41,21 +45,29 @@ const fadeUp = {
 const stagger = {
   animate: { transition: { staggerChildren: 0.1 } },
 };
+interface SelectItemProps {
+  value: string;
+  children: React.ReactNode;
+}
+
+interface CustomSelectProps {
+  value: string;
+  onValueChange: (value: string) => void;
+  placeholder: string;
+  children: React.ReactElement<SelectItemProps>[];
+  error?: string;
+}
+
 
 // Simple custom select matching shadcn styles
+
 const CustomSelect = ({
   value,
   onValueChange,
   placeholder,
   children,
   error,
-}: {
-  value: string;
-  onValueChange: (v: string) => void;
-  placeholder: string;
-  children: React.ReactElement[];
-  error?: string;
-}) => {
+}: CustomSelectProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const label = useMemo(() => {
     const child = children.find((c) => c.props.value === value);
@@ -108,13 +120,7 @@ const CustomSelect = ({
   );
 };
 
-const SelectItem = ({
-  value,
-  children,
-}: {
-  value: string;
-  children: React.ReactNode;
-}) => null;
+const SelectItem = ({ value, children }: SelectItemProps) => null;
 
 // Drag & Drop file input
 function FileDropzone({

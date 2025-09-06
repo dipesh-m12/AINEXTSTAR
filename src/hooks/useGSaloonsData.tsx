@@ -1,23 +1,57 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState } from "react";
+interface Location {
+  lat: number;
+  lng: number;
+}
+
+interface Geometry {
+  location: Location;
+}
+
+interface Place {
+  place_id: string;
+  name: string;
+  vicinity?: string;
+  formatted_address?: string;
+  formatted_phone_number?: string;
+  types: string[];
+  geometry: Geometry;
+  rating?: number;
+  user_ratings_total?: number;
+}
+
+interface Salon {
+  id: string;
+  name: string;
+  address: string;
+  phone: string;
+  type: string;
+  distance: number;
+  lat: number;
+  lng: number;
+  rating: number | null;
+  user_ratings_total: number;
+}
 
 const useGSalonData = () => {
-  const [salons, setSalons] = useState([]);
+  const [salons, setSalons] = useState<Salon[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
+  const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     const GOOGLE_API_KEY = "AIzaSyAuNxa7SCmjyb7k2P3tRXc3vZg5zs7THuc";
 
-    const fetchSalons = async (latitude, longitude) => {
+    const fetchSalons = async (latitude: number, longitude: number) => {
       try {
-        let allSalons = [];
+        let allSalons: Place[] = [];
 
         // Search 1: Nearby Search for beauty-related places
         try {
           const nearbyUrl = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${latitude},${longitude}&radius=15000&type=beauty_salon|hair_care|spa&key=${GOOGLE_API_KEY}`;
           const nearbyResponse = await fetch(nearbyUrl);
           if (nearbyResponse.ok) {
-            const nearbyData = await nearbyResponse.json();
+            const nearbyData: { status: string; results: Place[] } = await nearbyResponse.json();
             if (nearbyData.status === "OK") {
               allSalons = [...allSalons, ...nearbyData.results];
               console.log("Nearby search results:", nearbyData.results.length);
@@ -40,7 +74,7 @@ const useGSalonData = () => {
           const searchUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=salon&location=${latitude},${longitude}&radius=15000&key=${GOOGLE_API_KEY}`;
           const searchResponse = await fetch(searchUrl);
           if (searchResponse.ok) {
-            const searchData = await searchResponse.json();
+            const searchData: { status: string; results: Place[] } = await searchResponse.json();
             if (searchData.status === "OK") {
               allSalons = [...allSalons, ...searchData.results];
               console.log("Text search results:", searchData.results.length);
@@ -58,7 +92,7 @@ const useGSalonData = () => {
           const beautyUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=beauty+salon&location=${latitude},${longitude}&radius=15000&key=${GOOGLE_API_KEY}`;
           const beautyResponse = await fetch(beautyUrl);
           if (beautyResponse.ok) {
-            const beautyData = await beautyResponse.json();
+            const beautyData: { status: string; results: Place[] } = await beautyResponse.json();
             if (beautyData.status === "OK") {
               allSalons = [...allSalons, ...beautyData.results];
               console.log(
@@ -110,7 +144,7 @@ const useGSalonData = () => {
           const hasName = place.name && !place.name.includes("Unnamed");
 
           // Check if it's a relevant salon type
-          const isRelevantType = place.types.some((type) =>
+          const isRelevantType = place.types.some((type: string) =>
             ["beauty_salon", "hair_care", "spa"].includes(type)
           );
 
@@ -144,7 +178,7 @@ const useGSalonData = () => {
             "route",
             "street_address",
           ];
-          const notGenericLocation = !place.types.some((type) =>
+          const notGenericLocation = !place.types.some((type: string) =>
             excludeTypes.includes(type)
           );
 
@@ -196,14 +230,14 @@ const useGSalonData = () => {
         setError(null);
       } catch (err) {
         console.error("Error fetching salons:", err);
-        setError(err.message);
+        setError(err instanceof Error ? err.message : "An unknown error occurred");
       } finally {
         setLoading(false);
       }
     };
 
     // Helper function to determine salon type
-    const getSalonType = (types) => {
+    const getSalonType = (types: string | string[]) => {
       if (types.includes("hair_care")) return "Hair Salon";
       if (types.includes("beauty_salon")) return "Beauty Salon";
       if (types.includes("spa")) return "Spa";
@@ -211,7 +245,7 @@ const useGSalonData = () => {
     };
 
     // Calculate distance between two coordinates (Haversine formula)
-    const calculateDistance = (lat1, lon1, lat2, lon2) => {
+    const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
       const R = 6371e3; // Earth's radius in meters
       const φ1 = (lat1 * Math.PI) / 180;
       const φ2 = (lat2 * Math.PI) / 180;

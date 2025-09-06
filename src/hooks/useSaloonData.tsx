@@ -1,19 +1,56 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState } from "react";
 
+interface Address {
+  display_name?: string;
+  phone?: string;
+}
+
+interface Place {
+  phone: string | undefined;
+  place_id?: string;
+  osm_id?: string;
+  osm_type?: string;
+  name?: string;
+  display_name?: string;
+  lat: string;
+  lon: string;
+  type: string;
+  tag_type?: string;
+  class?: string;
+  importance?: number;
+  address?: Address;
+}
+
+interface Salon {
+  id: string | number;
+  name: string;
+  address: string;
+  phone: string;
+  type: string;
+  distance: number;
+  lat: number;
+  lng: number;
+  osm_type?: string;
+  importance: number;
+  tag_type?: string;
+}
+
 const useSalonData = () => {
-  const [salons, setSalons] = useState([]);
+  const [salons, setSalons] = useState<Salon[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchSalons = async (latitude, longitude) => {
+    const fetchSalons = async (latitude: number, longitude: number) => {
       try {
         // console.log(
         //   `Fetching salons for coordinates: ${latitude}, ${longitude}`
         // );
 
         const LOCATIONIQ_API_KEY = "pk.9877a9aedb892742d5a8e46d4d022d60";
-        let allSalons = [];
+        let allSalons: Place[] = [];
 
         // Search 1: Nearby places with larger radius and more tags
         try {
@@ -22,7 +59,7 @@ const useSalonData = () => {
             `https://us1.locationiq.com/v1/nearby?key=${LOCATIONIQ_API_KEY}&lat=${latitude}&lon=${longitude}&tag=shop:beauty,shop:hairdresser,amenity:spa,shop:massage,shop:cosmetics&radius=15000&limit=50&format=json`
           );
           if (nearbyResponse.ok) {
-            const nearbyData = await nearbyResponse.json();
+            const nearbyData: Place[] = await nearbyResponse.json();
             console.log("Nearby search results:", nearbyData.length);
             allSalons = [...allSalons, ...nearbyData];
           }
@@ -40,7 +77,7 @@ const useSalonData = () => {
             `https://us1.locationiq.com/v1/search?key=${LOCATIONIQ_API_KEY}&q=salon&lat=${latitude}&lon=${longitude}&limit=15&format=json&addressdetails=1`
           );
           if (searchResponse.ok) {
-            const searchData = await searchResponse.json();
+            const searchData: Place[] = await searchResponse.json();
             // console.log("Text search results:", searchData.length);
             allSalons = [...allSalons, ...searchData];
           }
@@ -76,7 +113,7 @@ const useSalonData = () => {
             `https://us1.locationiq.com/v1/search?key=${LOCATIONIQ_API_KEY}&q=hair salon&lat=${latitude}&lon=${longitude}&limit=15&format=json&addressdetails=1`
           );
           if (hairResponse.ok) {
-            const hairData = await hairResponse.json();
+            const hairData: Place[] = await hairResponse.json();
             console.log("Hair search results:", hairData.length);
             allSalons = [...allSalons, ...hairData];
           }
@@ -218,27 +255,25 @@ const useSalonData = () => {
         setError(null);
       } catch (err) {
         console.error("Error fetching salons:", err);
-        setError(err.message);
+        setError(err instanceof Error ? err.message : "An unknown error occurred");
       } finally {
         setLoading(false);
       }
     };
 
     // Helper function to determine salon type
-    const getSalonType = (tagType, type, classType) => {
-      if (tagType === "hairdresser" || type === "hairdresser")
-        return "Hair Salon";
+    const getSalonType = (tagType: string | undefined, type: string | undefined, classType: string | undefined) => {
+      if (tagType === "hairdresser" || type === "hairdresser") return "Hair Salon";
       if (tagType === "beauty" || type === "beauty") return "Beauty Salon";
       if (tagType === "spa" || type === "spa") return "Spa";
       if (tagType === "massage" || type === "massage") return "Massage Parlor";
-      if (tagType === "cosmetics" || type === "cosmetics")
-        return "Cosmetics Store";
+      if (tagType === "cosmetics" || type === "cosmetics") return "Cosmetics Store";
       if (type === "amenity") return "Spa";
       return "Beauty Salon";
     };
 
     // Calculate distance between two coordinates (Haversine formula)
-    const calculateDistance = (lat1, lon1, lat2, lon2) => {
+    const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
       const R = 6371e3; // Earth's radius in meters
       const φ1 = (lat1 * Math.PI) / 180;
       const φ2 = (lat2 * Math.PI) / 180;

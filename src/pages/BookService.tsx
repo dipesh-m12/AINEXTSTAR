@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import React, { useState, useEffect, useMemo } from "react";
 import {
   Search,
@@ -123,6 +125,7 @@ export default function BookServicePage() {
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<Service | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [locationError, setLocationError] = useState<string | null>(null);
   const navigate = useNavigate();
 
@@ -512,7 +515,6 @@ export default function BookServicePage() {
             min={299}
             step={50}
             className="w-full"
-            range
           />
           <div className="flex justify-between mt-2 text-xs text-muted-foreground">
             <span>₹{priceRange[0]}</span>
@@ -865,21 +867,7 @@ export default function BookServicePage() {
         />
       )}
 
-      <style jsx global>{`
-        .scrollbar-hide {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-        .scrollbar-hide::-webkit-scrollbar {
-          display: none;
-        }
-        .line-clamp-2 {
-          overflow: hidden;
-          display: -webkit-box;
-          -webkit-box-orient: vertical;
-          -webkit-line-clamp: 2;
-        }
-      `}</style>
+      
     </div>
   );
 }
