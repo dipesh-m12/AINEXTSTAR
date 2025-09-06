@@ -81,6 +81,9 @@ export default function BookingSuccess() {
               <span className="text-sm">{booking.phone}</span>
             </div>
           </div>
+          <Button className="w-full mt-6" onClick={() => window.location.href = "/profile"}>
+            Profile 
+          </Button>
 
           <Button className="w-full mt-6" onClick={() => window.location.href = "/book-service"}>
             Book Another Service

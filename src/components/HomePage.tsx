@@ -181,7 +181,7 @@ export function HomePage() {
                 </motion.div>
 
                 <motion.div
-                  className="absolute -bottom-4 -left-4 bg-accent text-accent-foreground p-4 rounded-2xl shadow-lg"
+                  className="absolute -bottom-4 -left-4 bg-accent text-white p-4 rounded-2xl shadow-lg"
                   animate={{ y: [0, 10, 0] }}
                   transition={{ duration: 3, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut", delay: 1.5 }}
                 >
