@@ -53,12 +53,11 @@ const add30Minutes = (time: string): string => {
 
 // Ranking algorithm implementation
 const calculateRelevanceScore = (service: Service, query: string): number => {
-  if (!query) return 0.5; // Default relevance for discovery mode
+  if (!query) return 0.5;
 
   const q = query.toLowerCase().trim();
   let textScore = 0;
 
-  // Text-based matching
   if (service.name.toLowerCase() === q) textScore = 1.0;
   else if (service.name.toLowerCase().startsWith(q)) textScore = 0.8;
   else if (service.name.toLowerCase().includes(q)) textScore = 0.7;
@@ -67,7 +66,6 @@ const calculateRelevanceScore = (service: Service, query: string): number => {
     textScore = 0.5;
   else if (service.provider_name?.toLowerCase().includes(q)) textScore = 0.4;
 
-  // Simple typo tolerance
   if (textScore === 0) {
     const queryWords = q.split(" ");
     const nameWords = service.name.toLowerCase().split(" ");
@@ -85,14 +83,13 @@ const calculateRelevanceScore = (service: Service, query: string): number => {
     }
   }
 
-  const geoScore = Math.exp(-(service.distance || 5) / 5); // Decay beyond 5km
+  const geoScore = Math.exp(-(service.distance || 5) / 5);
   const ratingScore =
     (service.rating / 5) * (Math.log1p(service.rating_count) / Math.log1p(200));
-  const priceScore = 1 - (service.price.min / 3000); // Normalize price (lower is better)
+  const priceScore = 1 - (service.price.min / 3000);
   const popularityScore = service.popularity / 100;
   const availabilityScore = service.available_today ? 1 : 0.5;
 
-  // Weighted composite score
   const weights = {
     text: 0.4,
     geo: 0.2,
@@ -115,9 +112,7 @@ const calculateRelevanceScore = (service: Service, query: string): number => {
 export default function BookServicePage() {
   // UI State
   const [query, setQuery] = useState<string>("");
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([
-    "All",
-  ]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(["All"]);
   const [priceRange, setPriceRange] = useState<[number, number]>([299, 2500]);
   const [minRating, setMinRating] = useState<number>(0);
   const [maxDistance, setMaxDistance] = useState<number>(10);
@@ -142,7 +137,7 @@ export default function BookServicePage() {
   const getLocation = () => {
     if (!navigator.geolocation) {
       setLocationError("Geolocation is not supported by this browser.");
-      setUserLocation({ lat: 12.9716, lng: 77.5946 }); // Fallback to Bangalore
+      setUserLocation({ lat: 12.9716, lng: 77.5946 });
       return;
     }
 
@@ -159,7 +154,7 @@ export default function BookServicePage() {
       (error) => {
         console.error("Error getting location:", error);
         setLocationError("Unable to fetch location. Using default location.");
-        setUserLocation({ lat: 12.9716, lng: 77.5946 }); // Fallback to Bangalore
+        setUserLocation({ lat: 12.9716, lng: 77.5946 });
         setIsLoading(false);
       }
     );
@@ -363,14 +358,14 @@ export default function BookServicePage() {
   }) => (
     <div className="mb-8">
       <div className="mb-4 flex items-center gap-2">
-        <Icon className="h-5 w-5 text-teal-600" />
-        <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+        <Icon className="h-5 w-5 text-primary" />
+        <h3 className="text-lg font-semibold text-foreground font-heading">{title}</h3>
       </div>
-      <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
+      <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide ">
         {services.map((service) => (
           <Card
             key={service.id}
-            className="min-w-[280px] hover:shadow-md transition-shadow cursor-pointer"
+            className="min-w-[280px] hover:shadow-sm transition-all duration-200 hover:border-primary/30 cursor-pointer"
             onClick={() => handleBookNow(service)}
             role="button"
             tabIndex={0}
@@ -378,7 +373,7 @@ export default function BookServicePage() {
           >
             <CardContent className="p-4">
               <div className="flex justify-between items-start mb-2">
-                <h4 className="font-medium text-gray-900 text-sm leading-tight line-clamp-2">
+                <h4 className="font-medium text-foreground text-sm leading-tight line-clamp-2">
                   {service.name}
                 </h4>
                 <div className="flex items-center gap-1 text-xs ml-2">
@@ -386,14 +381,14 @@ export default function BookServicePage() {
                   <span className="font-medium">{service.rating}</span>
                 </div>
               </div>
-              <p className="text-xs text-gray-500 mb-2">
+              <p className="text-xs text-muted-foreground mb-2">
                 {service.provider_name} • {service.area}
               </p>
               <div className="flex justify-between items-center">
-                <span className="text-sm font-semibold text-gray-900">
+                <span className="text-sm font-semibold text-foreground">
                   ₹{service.price.min}–₹{service.price.max}
                 </span>
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-muted-foreground">
                   {service.distance}km
                 </span>
               </div>
@@ -405,14 +400,14 @@ export default function BookServicePage() {
   );
 
   const ServiceCard = ({ service }: { service: Service; index: number }) => (
-    <Card className="group h-full hover:shadow-lg transition-all duration-200 hover:border-teal-200">
+    <Card className="group h-full hover:shadow-lg transition-all duration-200 hover:border-primary/30 beauty-glow/10">
       <CardContent className="p-6 h-full flex flex-col">
         <div className="flex items-start justify-between mb-3">
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-gray-900 text-lg leading-tight mb-1 line-clamp-2">
+            <h3 className="font-semibold text-foreground text-lg leading-tight mb-1 line-clamp-2">
               {service.name}
             </h3>
-            <p className="text-sm text-gray-600 truncate">
+            <p className="text-sm text-muted-foreground truncate">
               {service.provider_name}
             </p>
           </div>
@@ -428,7 +423,7 @@ export default function BookServicePage() {
         <div className="flex flex-wrap gap-1.5 mb-4">
           <Badge
             variant="outline"
-            className="bg-teal-50 text-teal-700 border-teal-200"
+            className="bg-primary/10 text-primary border-primary/30"
           >
             {service.category}
           </Badge>
@@ -436,19 +431,19 @@ export default function BookServicePage() {
             <Badge
               key={tag}
               variant="outline"
-              className="bg-gray-50 text-gray-600 border-gray-200"
+              className="bg-accent/10 text-accent border-accent/30"
             >
               {tag}
             </Badge>
           ))}
           {service.available_today && (
-            <Badge className="bg-green-50 text-green-700 border-green-200">
+            <Badge className="bg-green-100 text-green-800 border-green-300">
               Available today
             </Badge>
           )}
         </div>
 
-        <div className="flex items-center gap-4 mb-4 text-sm text-gray-500">
+        <div className="flex items-center gap-4 mb-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-1">
             <MapPin className="h-3 w-3" />
             <span className="truncate">{service.area}</span>
@@ -457,22 +452,22 @@ export default function BookServicePage() {
           <span>{service.distance} km away</span>
         </div>
 
-        <div className="flex items-center justify-between pt-4 border-t border-gray-100 mt-auto">
+        <div className="flex items-center justify-between pt-4 border-t border-border mt-auto">
           <div>
             <div className="flex items-baseline gap-1">
-              <span className="text-lg font-bold text-gray-900">
+              <span className="text-lg font-bold text-foreground">
                 ₹{service.price.min}
               </span>
-              <span className="text-sm text-gray-500">
+              <span className="text-sm text-muted-foreground">
                 - ₹{service.price.max}
               </span>
             </div>
-            <div className="text-xs text-gray-500 mt-1">
+            <div className="text-xs text-muted-foreground mt-1">
               {service.rating_count} reviews
             </div>
           </div>
           <Button
-            className="bg-teal-600 hover:bg-teal-700"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground "
             onClick={() => handleBookNow(service)}
             aria-label={`Book ${service.name}`}
           >
@@ -486,7 +481,7 @@ export default function BookServicePage() {
   const FilterPanel = ({ className = "" }: { className?: string }) => (
     <div className={`space-y-6 ${className}`}>
       <div>
-        <h4 className="text-sm font-medium text-gray-900 mb-3">Services</h4>
+        <h4 className="text-sm font-medium text-foreground mb-3 font-heading">Services</h4>
         <div className="space-y-3">
           {CATEGORIES.map((category) => (
             <div key={category} className="flex items-center space-x-2">
@@ -498,7 +493,7 @@ export default function BookServicePage() {
               />
               <Label
                 htmlFor={`category-${category}`}
-                className="text-sm text-gray-700 cursor-pointer"
+                className="text-sm text-muted-foreground cursor-pointer"
               >
                 {category}
               </Label>
@@ -508,7 +503,7 @@ export default function BookServicePage() {
       </div>
 
       <div>
-        <h4 className="text-sm font-medium text-gray-900 mb-3">Price Range</h4>
+        <h4 className="text-sm font-medium text-foreground mb-3 font-heading">Price Range</h4>
         <div className="px-2">
           <Slider
             value={priceRange}
@@ -519,7 +514,7 @@ export default function BookServicePage() {
             className="w-full"
             range
           />
-          <div className="flex justify-between mt-2 text-xs text-gray-500">
+          <div className="flex justify-between mt-2 text-xs text-muted-foreground">
             <span>₹{priceRange[0]}</span>
             <span>₹{priceRange[1]}</span>
           </div>
@@ -527,7 +522,7 @@ export default function BookServicePage() {
       </div>
 
       <div>
-        <h4 className="text-sm font-medium text-gray-900 mb-3">
+        <h4 className="text-sm font-medium text-foreground mb-3 font-heading">
           Minimum Rating
         </h4>
         <RadioGroup
@@ -543,7 +538,7 @@ export default function BookServicePage() {
               />
               <Label
                 htmlFor={`rating-${rating}`}
-                className="text-sm text-gray-700 cursor-pointer"
+                className="text-sm text-muted-foreground cursor-pointer"
               >
                 {rating === 0 ? "Any rating" : `${rating}+ stars`}
               </Label>
@@ -553,7 +548,7 @@ export default function BookServicePage() {
       </div>
 
       <div>
-        <h4 className="text-sm font-medium text-gray-900 mb-3">Distance</h4>
+        <h4 className="text-sm font-medium text-foreground mb-3 font-heading">Distance</h4>
         <Select
           value={maxDistance.toString()}
           onValueChange={(value) => setMaxDistance(Number(value))}
@@ -572,7 +567,7 @@ export default function BookServicePage() {
       </div>
 
       <div className="flex items-center justify-between">
-        <Label htmlFor="available-today" className="text-sm text-gray-700">
+        <Label htmlFor="available-today" className="text-sm text-muted-foreground">
           Available today
         </Label>
         <Switch
@@ -587,7 +582,7 @@ export default function BookServicePage() {
         <Button
           variant="outline"
           onClick={clearAllFilters}
-          className="w-full"
+          className="w-full border-primary/30 text-primary hover:bg-primary/10"
           aria-label="Clear all filters"
         >
           Clear all filters
@@ -597,31 +592,29 @@ export default function BookServicePage() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50">
-
-      {/* Professional Clean Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
+    <div className="min-h-screen salon-gradient-bg">
+      {/* Professional Header with Beauty Salon Theme */}
+      <div className="bg-card/95 backdrop-blur-sm border-b border-border sticky top-0 z-40 shadow-sm">
         <div className="mx-auto max-w-7xl px-4 py-4 sm:py-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            {/* Clean Title Section */}
+            {/* Elegant Title Section */}
             <div>
-              <h1 className="text-2xl sm:text-3xl font-semibold text-gray-900 lg:text-3xl">
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground lg:text-3xl font-heading salon-title">
                 Find Salon Services
               </h1>
-              <p className="text-gray-600 mt-1 text-sm sm:text-base">
+              <p className="text-muted-foreground mt-1 text-sm sm:text-base salon-accent">
                 Discover and book trusted beauty professionals near you
               </p>
             </div>
 
-            {/* Clean Search Section */}
+            {/* Refined Search Section */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:w-auto">
-              {/* Simple Search Bar */}
               <div className="relative w-full sm:w-80">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   type="text"
                   placeholder="Search haircut, facial, manicure..."
-                  className="pl-10 pr-10 h-11 border-gray-300 focus:border-gray-400 focus:ring-gray-400"
+                  className="pl-10 pr-10 h-11 border-border focus:border-primary focus:ring-primary/30"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
@@ -637,18 +630,17 @@ export default function BookServicePage() {
                 )}
               </div>
 
-              {/* Clean Action Buttons */}
               <div className="flex gap-2">
                 {/* Desktop Filter Button */}
                 <Button
                   variant="outline"
                   onClick={() => setShowFilters(!showFilters)}
-                  className="hidden lg:flex items-center gap-2 h-11 border-gray-300 hover:bg-gray-50"
+                  className="hidden lg:flex items-center gap-2 h-11 border-border hover:bg-accent/80"
                 >
                   <SlidersHorizontal className="h-4 w-4" />
                   Filters
                   {activeFiltersCount > 0 && (
-                    <Badge className="ml-1 bg-teal-600 text-white">
+                    <Badge className="ml-1 bg-primary text-primary-foreground">
                       {activeFiltersCount}
                     </Badge>
                   )}
@@ -659,12 +651,12 @@ export default function BookServicePage() {
                   <SheetTrigger asChild>
                     <Button
                       variant="outline"
-                      className="lg:hidden flex items-center gap-2 h-11 border-gray-300 hover:bg-gray-50"
+                      className="lg:hidden flex items-center gap-2 h-11 border-border hover:bg-accent/50"
                     >
                       <Filter className="h-4 w-4" />
                       Filters
                       {activeFiltersCount > 0 && (
-                        <Badge className="ml-1 bg-teal-600 text-white">
+                        <Badge className="ml-1 bg-primary text-primary-foreground">
                           {activeFiltersCount}
                         </Badge>
                       )}
@@ -672,7 +664,7 @@ export default function BookServicePage() {
                   </SheetTrigger>
                   <SheetContent side="left" className="w-80 overflow-y-auto">
                     <SheetHeader>
-                      <SheetTitle>Filters</SheetTitle>
+                      <SheetTitle className="font-heading">Filters</SheetTitle>
                     </SheetHeader>
                     <div className="mt-6">
                       <FilterPanel />
@@ -684,7 +676,7 @@ export default function BookServicePage() {
                 <Button
                   variant="outline"
                   onClick={getLocation}
-                  className="flex items-center gap-2 h-11 border-gray-300 hover:bg-gray-50"
+                  className="flex items-center gap-2 h-11 border-border hover:bg-accent/80"
                 >
                   <MapPin className="h-4 w-4" />
                   <span className="hidden sm:inline">Location</span>
@@ -694,7 +686,7 @@ export default function BookServicePage() {
                 <Button
                   variant="outline"
                   onClick={() => navigate("/profile")}
-                  className="flex items-center gap-2 h-11 border-gray-300 hover:bg-gray-50"
+                  className="flex items-center gap-2 h-11 border-border hover:bg-accent/80"
                 >
                   <User className="h-4 w-4" />
                   <span className="hidden sm:inline">Profile</span>
@@ -703,21 +695,21 @@ export default function BookServicePage() {
             </div>
           </div>
 
-          {/* Subtle Status Indicators */}
+          {/* Enhanced Status Indicators */}
           {(userLocation || query || activeFiltersCount > 0) && (
             <div className="mt-4 flex flex-wrap gap-2 justify-center lg:justify-start">
               {userLocation && (
-                <Badge variant="secondary" className="bg-green-50 text-green-700 border-green-200">
+                <Badge variant="secondary" className="bg-green-100 text-green-800 border-green-300 animate-float">
                   📍 Location detected
                 </Badge>
               )}
               {query && (
-                <Badge variant="secondary" className="bg-teal-50 text-teal-700 border-teal-200">
+                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/30">
                   🔍 Searching: "{query.slice(0, 20)}{query.length > 20 ? '...' : ''}"
                 </Badge>
               )}
               {activeFiltersCount > 0 && (
-                <Badge variant="secondary" className="bg-gray-50 text-gray-700 border-gray-200">
+                <Badge variant="secondary" className="bg-accent/10 text-accent-foreground border-accent/30">
                   🔧 {activeFiltersCount} filter{activeFiltersCount > 1 ? 's' : ''} active
                 </Badge>
               )}
@@ -726,15 +718,14 @@ export default function BookServicePage() {
         </div>
       </div>
 
-
       <div className="mx-auto max-w-7xl px-4 py-6">
         <div className="flex gap-6">
           {showFilters && (
             <div className="hidden lg:block w-72 flex-shrink-0">
-              <Card className="sticky top-24">
+              <Card className="sticky top-24 beauty-glow">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-lg font-semibold text-gray-900">
+                    <h3 className="text-lg font-semibold text-foreground font-heading">
                       Filters
                     </h3>
                     <Button
@@ -756,13 +747,13 @@ export default function BookServicePage() {
           <div className="flex-1 min-w-0">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
               <div className="flex items-center gap-4">
-                <span className="text-sm text-gray-600">
+                <span className="text-sm text-muted-foreground">
                   {filteredServices.length} services found
                 </span>
                 {userLocation && (
                   <Badge
                     variant="secondary"
-                    className="bg-green-50 text-green-700 border-green-200"
+                    className="bg-green-100 text-green-800 border-green-300"
                   >
                     📍 Location detected
                   </Badge>
@@ -805,42 +796,43 @@ export default function BookServicePage() {
                     <Card key={i} className="animate-pulse">
                       <CardContent className="p-6">
                         <div className="flex items-start justify-between mb-3">
-                          <div className="h-5 w-3/4 rounded bg-gray-200" />
-                          <div className="h-4 w-12 rounded bg-gray-200" />
+                          <div className="h-5 w-3/4 rounded bg-muted" />
+                          <div className="h-4 w-12 rounded bg-muted" />
                         </div>
-                        <div className="h-4 w-1/2 rounded bg-gray-100 mb-3" />
-                        <div className="h-20 rounded bg-gray-100 mb-4" />
+                        <div className="h-4 w-1/2 rounded bg-muted/60 mb-3" />
+                        <div className="h-20 rounded bg-muted/60 mb-4" />
                         <div className="flex items-center justify-between">
-                          <div className="h-4 w-20 rounded bg-gray-200" />
-                          <div className="h-8 w-16 rounded bg-gray-200" />
+                          <div className="h-4 w-20 rounded bg-muted" />
+                          <div className="h-8 w-16 rounded bg-primary/20" />
                         </div>
                       </CardContent>
                     </Card>
                   ))}
                 </div>
               ) : filteredServices.length === 0 ? (
-                <Card className="text-center p-12">
+                <Card className="text-center p-12 beauty-glow">
                   <CardContent className="p-0">
-                    <div className="mx-auto w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                      <Search className="h-8 w-8 text-gray-400" />
+                    <div className="mx-auto w-16 h-16 bg-accent/20 rounded-full flex items-center justify-center mb-4">
+                      <Search className="h-8 w-8 text-accent" />
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                    <h3 className="text-lg font-semibold text-foreground mb-2 font-heading">
                       No services found
                     </h3>
-                    <p className="text-gray-600 mb-4">
+                    <p className="text-muted-foreground mb-4">
                       Try adjusting your filters or search terms
                     </p>
                     <div className="flex flex-wrap gap-2 justify-center">
                       <Button
                         variant="outline"
                         onClick={() => setQuery("")}
+                        className="border-primary/30 text-primary hover:bg-primary/10"
                         aria-label="Clear search"
                       >
                         Clear search
                       </Button>
                       <Button
                         onClick={clearAllFilters}
-                        className="bg-teal-100 text-teal-700 hover:bg-teal-200"
+                        className="bg-accent/20 text-accent hover:bg-accent/30"
                         aria-label="Reset filters"
                       >
                         Reset filters

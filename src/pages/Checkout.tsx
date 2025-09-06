@@ -4,7 +4,6 @@ import {
   MapPin,
   Clock,
   CreditCard,
-  Check,
   ArrowLeft,
   Phone,
   MessageSquare,
@@ -26,6 +25,22 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { z } from "zod";
+
+// Define booking schema for validation
+const bookingSchema = z.object({
+  id: z.string(),
+  service_id: z.string(),
+  provider_id: z.string(),
+  slot_start: z.string(),
+});
+
+// Mock API function for booking creation
+const mockPostBooking = async (bookingData: any) => {
+  // Simulate API call
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  return { status: "CONFIRMED" };
+};
 
 interface Booking {
   id: string;
@@ -80,7 +95,7 @@ export default function CheckoutPage() {
   const [useCustomTip, setUseCustomTip] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<string>("upi");
   const [isProcessing, setIsProcessing] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const [editFormData, setEditFormData] = useState({
     address: booking?.address || "",
@@ -156,17 +171,92 @@ export default function CheckoutPage() {
 
   const handlePayment = async () => {
     setIsProcessing(true);
+    setError(null);
 
-    // Simulate payment processing
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    try {
+      // Validate booking data
+      const validatedBooking = bookingSchema.parse({
+        id: booking.id,
+        service_id: booking.service_id,
+        provider_id: booking.provider_id || "prov_1", // Fallback provider_id
+        slot_start: `${timeSlotData.date}T${timeSlotData.time}:00Z`,
+      });
 
-    setIsProcessing(false);
-    setShowSuccess(true);
+      // Simulate booking creation with mock API
+      const bookingResponse = await mockPostBooking({
+        ...validatedBooking,
+        address: editFormData.address,
+        phone: editFormData.phone,
+        notes: editFormData.notes,
+      });
 
-    // Navigate to success page after a delay
-    setTimeout(() => {
-      navigate("/booking-success", { state: { booking, totalAmount } });
-    }, 1500);
+      if (bookingResponse.status !== "CONFIRMED") {
+        throw new Error("Booking confirmation failed");
+      }
+
+      // Load Razorpay checkout.js
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
+      document.body.appendChild(script);
+
+      script.onload = () => {
+        const options = {
+          key: "rzp_test_RE5WmV6Etpx7or", // Razorpay test key
+          amount: totalAmount * 100, // Amount in paise
+          currency: "INR",
+          name: "Service Booking",
+          description: `Payment for ${booking.service_name}`,
+          handler: async function (response: any) {
+            try {
+              // Simulate payment verification with delay
+              await new Promise((resolve) => setTimeout(resolve, 1000));
+
+              // Navigate to success page with updated booking and totalAmount
+              navigate("/booking-success", {
+                state: {
+                  booking: {
+                    ...booking,
+                    status: "CONFIRMED",
+                    address: editFormData.address,
+                    phone: editFormData.phone,
+                    notes: editFormData.notes,
+                    slot_start: `${timeSlotData.date}T${timeSlotData.time}:00Z`,
+                  },
+                  totalAmount,
+                },
+              });
+            } catch (err: any) {
+              setError(err.message || "Payment verification failed");
+              setIsProcessing(false);
+            }
+          },
+          prefill: {
+            contact: editFormData.phone,
+            method: paymentMethod,
+          },
+          theme: {
+            color: "#3b82f6", // Tailwind blue-500
+          },
+          modal: {
+            ondismiss: () => {
+              setIsProcessing(false);
+              setError("Payment cancelled by user");
+            },
+          },
+        };
+
+        const rzp = new (window as any).Razorpay(options);
+        rzp.open();
+      };
+
+      script.onerror = () => {
+        throw new Error("Failed to load Razorpay SDK");
+      };
+    } catch (err: any) {
+      setError(err.message || "Payment processing failed");
+      setIsProcessing(false);
+    }
   };
 
   const formatBookingDate = (dateString: string) => {
@@ -192,36 +282,6 @@ export default function CheckoutPage() {
       hour12: true
     })}`;
   };
-
-  if (showSuccess) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <Card className="max-w-md w-full border-border">
-          <CardContent className="p-8 text-center">
-            <div className="mx-auto w-16 h-16 bg-primary/20 border border-primary/30 rounded-full flex items-center justify-center mb-6">
-              <Check className="h-8 w-8 text-primary" />
-            </div>
-            <h2 className="text-2xl font-semibold text-foreground mb-3">
-              Payment Successful!
-            </h2>
-            <p className="text-muted-foreground mb-6">
-              Your booking has been confirmed. You'll receive a confirmation shortly.
-            </p>
-            <div className="bg-muted rounded-lg p-4 space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Booking ID:</span>
-                <span className="font-medium text-foreground">{booking.id}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Amount Paid:</span>
-                <span className="font-semibold text-foreground">₹{totalAmount}</span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -288,7 +348,7 @@ export default function CheckoutPage() {
                   </div>
                   <Dialog open={isEditingAddress} onOpenChange={setIsEditingAddress}>
                     <DialogTrigger asChild>
-                      <Button variant="outline" size="sm" className="border-border hover:bg-muted">
+                      <Button variant="outline" size="sm" className="border-border hover:accent">
                         Edit
                       </Button>
                     </DialogTrigger>
@@ -334,8 +394,8 @@ export default function CheckoutPage() {
               <CardContent className="p-6">
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-3">
-                    <div className="p-2 bg-accent/20 rounded-lg">
-                      <Clock className="h-4 w-4 text-accent-foreground" />
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                      <Clock className="h-4 w-4 text-primary" />
                     </div>
                     <div>
                       <h4 className="font-medium text-foreground mb-1">Scheduled Time</h4>
@@ -353,7 +413,7 @@ export default function CheckoutPage() {
                   </div>
                   <Dialog open={isChangingTime} onOpenChange={setIsChangingTime}>
                     <DialogTrigger asChild>
-                      <Button variant="outline" size="sm" className="border-border hover:bg-muted">
+                      <Button variant="outline" size="sm" className="border-border hover:accent">
                         Change
                       </Button>
                     </DialogTrigger>
@@ -474,6 +534,9 @@ export default function CheckoutPage() {
                 <CardTitle className="text-lg text-foreground">Payment Summary</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
+                {error && (
+                  <p className="text-sm text-red-500">{error}</p>
+                )}
                 <div className="space-y-3">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Service charge</span>
@@ -509,7 +572,7 @@ export default function CheckoutPage() {
                           "relative h-10",
                           selectedTip === tip.value && !useCustomTip
                             ? "bg-primary hover:bg-primary/90 text-primary-foreground"
-                            : "border-border hover:bg-muted"
+                            : "border-border hover:accent"
                         )}
                       >
                         {tip.label}
@@ -531,7 +594,7 @@ export default function CheckoutPage() {
                         "flex-1",
                         useCustomTip
                           ? "bg-primary hover:bg-primary/90 text-primary-foreground"
-                          : "border-border hover:bg-muted"
+                          : "border-border hover:accent"
                       )}
                     >
                       Custom

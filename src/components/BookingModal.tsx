@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { X, MapPin, Phone, MessageSquare } from "lucide-react";
+import { X, MapPin, Phone, MessageSquare, Calendar, Clock, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -49,7 +49,7 @@ export default function BookingModal({
     };
 
     const handleChange = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
     ) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
@@ -76,48 +76,83 @@ export default function BookingModal({
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
-                    <DialogTitle className="flex justify-between items-center">
-                        <span>Book {service.name}</span>
-                        <Button variant="ghost" size="icon" onClick={onClose}>
-                            <X className="h-4 w-4" />
+            <DialogContent
+
+                className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-card border-border beauty-glow scrollbar-hide">
+                <DialogHeader className="border-b border-border pb-4">
+                    <DialogTitle className="flex justify-between items-center text-foreground">
+                        <div className="flex items-center gap-2">
+                            <Sparkles className="h-5 w-5 text-primary" />
+                            <span className="font-heading text-xl salon-title">
+                                Book {service.name}
+                            </span>
+                        </div>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={onClose}
+                            className="text-muted-foreground hover:text-foreground hover:bg-accent/20"
+                        >
+
                         </Button>
                     </DialogTitle>
                 </DialogHeader>
 
-                <form onSubmit={handleSubmit} className="space-y-6 mt-4">
-                    <Card>
-                        <CardContent className="p-4">
+                <form onSubmit={handleSubmit} className="space-y-6 mt-6">
+                    {/* Service Details Card */}
+                    <Card className="border-primary/20 bg-secondary/30">
+                        <CardContent className="p-6">
                             <div className="flex justify-between items-start">
-                                <div>
-                                    <h3 className="font-semibold">{service.name}</h3>
-                                    <p className="text-sm text-gray-600">{service.provider_name}</p>
+                                <div className="flex-1">
+                                    <h3 className="font-semibold text-lg text-foreground font-heading">
+                                        {service.name}
+                                    </h3>
+                                    <p className="text-sm text-muted-foreground mt-1">
+                                        {service.provider_name}
+                                    </p>
+                                    <div className="flex items-center gap-2 mt-2">
+                                        <div className="flex items-center text-xs">
+                                            <span className="text-yellow-500">★</span>
+                                            <span className="ml-1 text-muted-foreground">
+                                                {service.rating} ({service.rating_count} reviews)
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
                                 <div className="text-right">
-                                    <p className="font-bold">₹{service.price.min}</p>
-                                    <p className="text-xs text-gray-500">
-                                        {service.rating} ★ ({service.rating_count} reviews)
-                                    </p>
+                                    <div className="bg-primary/10 px-3 py-2 rounded-lg border border-primary/20">
+                                        <p className="font-bold text-lg text-primary">
+                                            ₹{service.price.min}
+                                        </p>
+                                        <p className="text-xs text-muted-foreground">
+                                            Starting price
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
                         </CardContent>
                     </Card>
 
+                    {/* Date & Time Selection */}
                     <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="date">Date *</Label>
+                        <div className="space-y-3">
+                            <Label htmlFor="date" className="flex items-center gap-2 text-foreground font-medium">
+                                <Calendar className="h-4 w-4 text-primary" />
+                                Date *
+                            </Label>
                             <select
                                 id="date"
                                 name="date"
                                 value={formData.date}
                                 onChange={handleChange}
-                                className="w-full p-2 border rounded-md"
+                                className="w-full p-3 border border-border rounded-lg bg-input text-foreground focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
                                 required
                             >
-                                <option value="">Select date</option>
+                                <option value="" className="text-muted-foreground">
+                                    Select date
+                                </option>
                                 {dates.map((date) => (
-                                    <option key={date} value={date}>
+                                    <option key={date} value={date} className="text-foreground">
                                         {new Date(date).toLocaleDateString("en-IN", {
                                             weekday: "short",
                                             month: "short",
@@ -128,19 +163,24 @@ export default function BookingModal({
                             </select>
                         </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="time">Time *</Label>
+                        <div className="space-y-3">
+                            <Label htmlFor="time" className="flex items-center gap-2 text-foreground font-medium">
+                                <Clock className="h-4 w-4 text-primary" />
+                                Time *
+                            </Label>
                             <select
                                 id="time"
                                 name="time"
                                 value={formData.time}
                                 onChange={handleChange}
-                                className="w-full p-2 border rounded-md"
+                                className="w-full p-3 border border-border rounded-lg bg-input text-foreground focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
                                 required
                             >
-                                <option value="">Select time</option>
+                                <option value="" className="text-muted-foreground">
+                                    Select time
+                                </option>
                                 {timeSlots.map((time) => (
-                                    <option key={time} value={time}>
+                                    <option key={time} value={time} className="text-foreground">
                                         {time}
                                     </option>
                                 ))}
@@ -148,9 +188,10 @@ export default function BookingModal({
                         </div>
                     </div>
 
-                    <div className="space-y-2">
-                        <Label htmlFor="address" className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4" />
+                    {/* Address Input */}
+                    <div className="space-y-3">
+                        <Label htmlFor="address" className="flex items-center gap-2 text-foreground font-medium">
+                            <MapPin className="h-4 w-4 text-primary" />
                             Address *
                         </Label>
                         <Textarea
@@ -158,15 +199,17 @@ export default function BookingModal({
                             name="address"
                             value={formData.address}
                             onChange={handleChange}
-                            placeholder="Enter your complete address"
+                            placeholder="Enter your complete address for the service"
+                            className="bg-input border-border focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors text-foreground placeholder:text-muted-foreground"
                             required
                             rows={3}
                         />
                     </div>
 
-                    <div className="space-y-2">
-                        <Label htmlFor="phone" className="flex items-center gap-2">
-                            <Phone className="h-4 w-4" />
+                    {/* Phone Input */}
+                    <div className="space-y-3">
+                        <Label htmlFor="phone" className="flex items-center gap-2 text-foreground font-medium">
+                            <Phone className="h-4 w-4 text-primary" />
                             Phone Number *
                         </Label>
                         <Input
@@ -176,28 +219,42 @@ export default function BookingModal({
                             value={formData.phone}
                             onChange={handleChange}
                             placeholder="+91 9876543210"
+                            className="bg-input border-border focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors text-foreground placeholder:text-muted-foreground"
                             required
                         />
                     </div>
 
-                    <div className="space-y-2">
-                        <Label htmlFor="notes" className="flex items-center gap-2">
-                            <MessageSquare className="h-4 w-4" />
-                            Special Instructions (Optional)
+                    {/* Notes Input */}
+                    <div className="space-y-3">
+                        <Label htmlFor="notes" className="flex items-center gap-2 text-foreground font-medium">
+                            <MessageSquare className="h-4 w-4 text-primary" />
+                            Special Instructions <span className="text-muted-foreground text-sm">(Optional)</span>
                         </Label>
                         <Textarea
                             id="notes"
                             name="notes"
                             value={formData.notes}
                             onChange={handleChange}
-                            placeholder="Any specific requirements or instructions..."
-                            rows={2}
+                            placeholder="Any specific requirements, allergies, or instructions for the beautician..."
+                            className="bg-input border-border focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors text-foreground placeholder:text-muted-foreground"
+                            rows={3}
                         />
                     </div>
 
-                    <Button type="submit" className="w-full bg-teal-600 hover:bg-teal-700">
-                        Confirm Booking
-                    </Button>
+                    {/* Submit Button */}
+                    <div className="pt-4 border-t border-border">
+                        <Button
+                            type="submit"
+                            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium py-3 beauty-glow transition-all duration-300"
+                        >
+                            <Sparkles className="h-4 w-4 mr-2" />
+                            Confirm Booking
+                        </Button>
+
+                        <p className="text-xs text-muted-foreground text-center mt-3">
+                            By booking, you agree to our terms and conditions
+                        </p>
+                    </div>
                 </form>
             </DialogContent>
         </Dialog>
