@@ -5,11 +5,12 @@ import Home from "./pages/Home";
 import VendorOnboardingBook from "./pages/VendorOnboarding";
 import BookingSuccess from "./pages/BookingSuccess";
 import CheckoutPage from "./pages/Checkout";
-import SignInPage  from "./pages/SignInPage";
-import SignUpPage  from "./pages/SignUpPage";
+import SignInPage from "./pages/SignInPage";
+import SignUpPage from "./pages/SignUpPage";
 import NotFoundPage from "./pages/NotFound";
 import Admin from "./pages/Admin";
- 
+import ProfilePage from "./pages/Profile";
+
 const App: React.FC = () => {
   return (
     <BrowserRouter>
@@ -22,8 +23,9 @@ const App: React.FC = () => {
         <Route path="/signin" element={<SignInPage />} />
         <Route path="/signup" element={<SignUpPage />} />
         <Route path="/admin-panel" element={<Admin />} />
+        <Route path="/profile" element={<ProfilePage />} />
         <Route path="*" element={<NotFoundPage />} />
-       
+
 
 
       </Routes>

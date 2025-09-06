@@ -7,6 +7,7 @@ import {
   X,
   SlidersHorizontal,
   TrendingUp,
+  User,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -117,7 +118,7 @@ export default function BookServicePage() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([
     "All",
   ]);
-  const [priceRange, setPriceRange] = useState<[number, number]>([399, 3000]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([299, 2500]);
   const [minRating, setMinRating] = useState<number>(0);
   const [maxDistance, setMaxDistance] = useState<number>(10);
   const [availableToday, setAvailableToday] = useState<boolean>(false);
@@ -195,8 +196,8 @@ export default function BookServicePage() {
     return (
       debouncedQuery.trim() !== "" ||
       !selectedCategories.includes("All") ||
-      priceRange[0] !== 399 ||
-      priceRange[1] !== 3000 ||
+      priceRange[0] !== 299 ||
+      priceRange[1] !== 2500 ||
       minRating > 0 ||
       maxDistance < 10 ||
       availableToday ||
@@ -293,7 +294,7 @@ export default function BookServicePage() {
       .slice(0, 4);
 
     const budgetPicks = [...MOCK_SERVICES_WITH_DISTANCE]
-      .filter((s) => s.price.min < 600)
+      .filter((s) => s.price.min < 500)
       .sort((a, b) => a.price.min - b.price.min)
       .slice(0, 4);
 
@@ -335,7 +336,7 @@ export default function BookServicePage() {
   const activeFiltersCount = useMemo(() => {
     let count = 0;
     if (!selectedCategories.includes("All")) count++;
-    if (priceRange[0] !== 399 || priceRange[1] !== 3000) count++;
+    if (priceRange[0] !== 299 || priceRange[1] !== 2500) count++;
     if (minRating > 0) count++;
     if (maxDistance < 10) count++;
     if (availableToday) count++;
@@ -344,7 +345,7 @@ export default function BookServicePage() {
 
   const clearAllFilters = () => {
     setSelectedCategories(["All"]);
-    setPriceRange([399, 3000]);
+    setPriceRange([299, 2500]);
     setMinRating(0);
     setMaxDistance(10);
     setAvailableToday(false);
@@ -362,7 +363,7 @@ export default function BookServicePage() {
   }) => (
     <div className="mb-8">
       <div className="mb-4 flex items-center gap-2">
-        <Icon className="h-5 w-5 text-indigo-600" />
+        <Icon className="h-5 w-5 text-teal-600" />
         <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
       </div>
       <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
@@ -404,7 +405,7 @@ export default function BookServicePage() {
   );
 
   const ServiceCard = ({ service }: { service: Service; index: number }) => (
-    <Card className="group h-full hover:shadow-lg transition-all duration-200 hover:border-indigo-200">
+    <Card className="group h-full hover:shadow-lg transition-all duration-200 hover:border-teal-200">
       <CardContent className="p-6 h-full flex flex-col">
         <div className="flex items-start justify-between mb-3">
           <div className="flex-1 min-w-0">
@@ -427,7 +428,7 @@ export default function BookServicePage() {
         <div className="flex flex-wrap gap-1.5 mb-4">
           <Badge
             variant="outline"
-            className="bg-indigo-50 text-indigo-700 border-indigo-200"
+            className="bg-teal-50 text-teal-700 border-teal-200"
           >
             {service.category}
           </Badge>
@@ -471,7 +472,7 @@ export default function BookServicePage() {
             </div>
           </div>
           <Button
-            className="bg-indigo-600 hover:bg-indigo-700"
+            className="bg-teal-600 hover:bg-teal-700"
             onClick={() => handleBookNow(service)}
             aria-label={`Book ${service.name}`}
           >
@@ -485,7 +486,7 @@ export default function BookServicePage() {
   const FilterPanel = ({ className = "" }: { className?: string }) => (
     <div className={`space-y-6 ${className}`}>
       <div>
-        <h4 className="text-sm font-medium text-gray-900 mb-3">Categories</h4>
+        <h4 className="text-sm font-medium text-gray-900 mb-3">Services</h4>
         <div className="space-y-3">
           {CATEGORIES.map((category) => (
             <div key={category} className="flex items-center space-x-2">
@@ -512,8 +513,8 @@ export default function BookServicePage() {
           <Slider
             value={priceRange}
             onValueChange={(value) => setPriceRange(value as [number, number])}
-            max={3000}
-            min={399}
+            max={2500}
+            min={299}
             step={50}
             className="w-full"
             range
@@ -605,10 +606,10 @@ export default function BookServicePage() {
             {/* Clean Title Section */}
             <div>
               <h1 className="text-2xl sm:text-3xl font-semibold text-gray-900 lg:text-3xl">
-                Find Local Services
+                Find Salon Services
               </h1>
               <p className="text-gray-600 mt-1 text-sm sm:text-base">
-                Discover and book trusted professionals near you
+                Discover and book trusted beauty professionals near you
               </p>
             </div>
 
@@ -619,7 +620,7 @@ export default function BookServicePage() {
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 <Input
                   type="text"
-                  placeholder="Search haircut, cleaning, repair..."
+                  placeholder="Search haircut, facial, manicure..."
                   className="pl-10 pr-10 h-11 border-gray-300 focus:border-gray-400 focus:ring-gray-400"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -647,7 +648,7 @@ export default function BookServicePage() {
                   <SlidersHorizontal className="h-4 w-4" />
                   Filters
                   {activeFiltersCount > 0 && (
-                    <Badge className="ml-1 bg-blue-600 text-white">
+                    <Badge className="ml-1 bg-teal-600 text-white">
                       {activeFiltersCount}
                     </Badge>
                   )}
@@ -663,7 +664,7 @@ export default function BookServicePage() {
                       <Filter className="h-4 w-4" />
                       Filters
                       {activeFiltersCount > 0 && (
-                        <Badge className="ml-1 bg-blue-600 text-white">
+                        <Badge className="ml-1 bg-teal-600 text-white">
                           {activeFiltersCount}
                         </Badge>
                       )}
@@ -688,6 +689,16 @@ export default function BookServicePage() {
                   <MapPin className="h-4 w-4" />
                   <span className="hidden sm:inline">Location</span>
                 </Button>
+
+                {/* Profile Button */}
+                <Button
+                  variant="outline"
+                  onClick={() => navigate("/profile")}
+                  className="flex items-center gap-2 h-11 border-gray-300 hover:bg-gray-50"
+                >
+                  <User className="h-4 w-4" />
+                  <span className="hidden sm:inline">Profile</span>
+                </Button>
               </div>
             </div>
           </div>
@@ -701,7 +712,7 @@ export default function BookServicePage() {
                 </Badge>
               )}
               {query && (
-                <Badge variant="secondary" className="bg-blue-50 text-blue-700 border-blue-200">
+                <Badge variant="secondary" className="bg-teal-50 text-teal-700 border-teal-200">
                   🔍 Searching: "{query.slice(0, 20)}{query.length > 20 ? '...' : ''}"
                 </Badge>
               )}
@@ -829,7 +840,7 @@ export default function BookServicePage() {
                       </Button>
                       <Button
                         onClick={clearAllFilters}
-                        className="bg-indigo-100 text-indigo-700 hover:bg-indigo-200"
+                        className="bg-teal-100 text-teal-700 hover:bg-teal-200"
                         aria-label="Reset filters"
                       >
                         Reset filters
