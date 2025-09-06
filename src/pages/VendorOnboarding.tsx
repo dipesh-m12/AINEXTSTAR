@@ -43,21 +43,28 @@ const fadeUp = {
 const stagger = {
   animate: { transition: { staggerChildren: 0.1 } },
 };
+interface SelectItemProps {
+  value: string;
+  children: React.ReactNode;
+}
+
+interface CustomSelectProps {
+  value: string;
+  onValueChange: (value: string) => void;
+  placeholder: string;
+  children: React.ReactElement<SelectItemProps>[];
+  error?: string;
+}
 
 // Simple custom select matching shadcn styles
+
 const CustomSelect = ({
   value,
   onValueChange,
   placeholder,
   children,
   error,
-}: {
-  value: string;
-  onValueChange: (v: string) => void;
-  placeholder: string;
-  children: React.ReactElement[];
-  error?: string;
-}) => {
+}: CustomSelectProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const label = useMemo(() => {
     const child: any = children.find((c: any) => c.props.value === value);
@@ -86,7 +93,7 @@ const CustomSelect = ({
       )}
       {isOpen && (
         <div
-          className="absolute top-full z-50 mt-1 w-full rounded-md border bg-white shadow-md max-h-60 overflow-auto"
+          className="absolute top-full z-50 mt-1 w-full rounded-md border bg-popover shadow-md max-h-60 overflow-auto scrollbar-hide"
           role="listbox"
         >
           {children.map((child: any, index) => (
@@ -176,7 +183,7 @@ function FileDropzone({
 
   return (
     <div className="space-y-2">
-      <Label className="flex items-center gap-2" htmlFor={id}>
+      <Label className="flex items-center gap-2 font-heading" htmlFor={id}>
         {label}
         {required ? <span className="text-destructive">*</span> : null}
       </Label>
@@ -194,8 +201,8 @@ function FileDropzone({
         className={cn(
           "rounded-lg border-2 border-dashed p-6 text-center transition-colors",
           dragOver
-            ? "border-indigo-400 bg-indigo-50"
-            : "border-muted-foreground/25 hover:border-indigo-300"
+            ? "border-primary bg-primary/10"
+            : "border-muted-foreground/25 hover:border-primary"
         )}
         role="region"
         aria-label="File uploader"
@@ -209,6 +216,7 @@ function FileDropzone({
             onClick={() => inputRef.current?.click()}
             type="button"
             aria-describedby={id + "-help"}
+            className="bg-transparent border-primary text-primary hover:accent/20"
           >
             Choose File
           </Button>
@@ -349,7 +357,10 @@ export default function VendorOnboardingBook() {
     "Within 10km",
   ];
 
-  const setField = (field: string, value: any) => {
+  const setField = <K extends keyof typeof formData>(
+    field: K,
+    value: (typeof formData)[K]
+  ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => {
       const next = { ...prev };
@@ -468,10 +479,10 @@ export default function VendorOnboardingBook() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
       >
-        <h1 className="bg-clip-text text-transparent text-center bg-gradient-to-b from-neutral-900 to-neutral-700 dark:from-neutral-600 dark:to-white text-balance text-3xl font-semibold tracking-tight md:text-4xl font-sans relative z-20 ">
+        <h1 className="salon-title text-3xl md:text-4xl tracking-tight font-heading">
           Join Our Beauty Professional Network
         </h1>
-        <p className="mt-2 text-muted-foreground md:text-lg">
+        <p className="mt-2 text-muted-foreground md:text-lg font-sans">
           Connect with clients and grow your beauty business with our platform
         </p>
       </motion.div>
@@ -494,13 +505,13 @@ export default function VendorOnboardingBook() {
                   className={cn(
                     "flex h-10 w-10 items-center justify-center rounded-full transition-all duration-300",
                     index <= currentStep
-                      ? "bg-teal-600 text-white"
+                      ? "bg-primary text-primary-foreground"
                       : "bg-muted text-muted-foreground"
                   )}
                 >
                   {step.icon}
                 </div>
-                <span className="mt-2 hidden text-xs font-medium sm:block">
+                <span className="mt-2 hidden text-xs font-medium sm:block font-sans">
                   {step.title}
                 </span>
               </motion.div>
@@ -508,7 +519,7 @@ export default function VendorOnboardingBook() {
                 <div
                   className={cn(
                     "h-0.5 flex-1 mx-2 transition-all duration-300",
-                    index < currentStep ? "bg-teal-600" : "bg-muted"
+                    index < currentStep ? "bg-primary" : "bg-muted"
                   )}
                 />
               )}
@@ -520,20 +531,22 @@ export default function VendorOnboardingBook() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-emerald-50">
+    <div className="min-h-screen salon-gradient-bg">
       <Toaster richColors position="top-center" />
       <motion.section
-        className="bg-teal-600 text-white"
+        className="bg-primary text-primary-foreground"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.35 }}
       >
-        <div className="mx-auto max-w-6xl px-4 py-2 text-center text-sm md:text-base">
-          <strong>Join 48,000+ beauty professionals</strong> — start your
-          journey to better earnings in the beauty industry
+        <div className="mx-auto max-w-6xl px-4 py-2 text-center text-sm md:text-base font-sans">
+          <strong className="font-heading">
+            Join 48,000+ beauty professionals
+          </strong>{" "}
+          — start your journey to better earnings in the beauty industry
         </div>
       </motion.section>
-      <div className="absolute   top-10 ">
+      <div className="absolute top-10">
         <TextHoverEffect text="UC" />
       </div>
       {/* Header + Steps */}
@@ -547,9 +560,9 @@ export default function VendorOnboardingBook() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <Card className="border-2 shadow-lg hover:shadow-xl transition-shadow duration-200">
+          <Card className="border-2 bg-card text-card-foreground beauty-glow">
             <CardHeader>
-              <CardTitle className="flex items-center gap-3">
+              <CardTitle className="flex items-center gap-3 font-heading">
                 {steps[currentStep].icon}
                 {steps[currentStep].title}
               </CardTitle>
@@ -564,8 +577,8 @@ export default function VendorOnboardingBook() {
                   className="space-y-6"
                 >
                   <motion.div variants={fadeUp} className="space-y-4">
-                    <h3 className="flex items-center gap-2 font-medium">
-                      <Building className="h-4 w-4 text-teal-600" />
+                    <h3 className="flex items-center gap-2 font-medium font-heading">
+                      <Building className="h-4 w-4 text-primary" />
                       Professional Type
                     </h3>
                     <div id="vendorType">
@@ -585,15 +598,14 @@ export default function VendorOnboardingBook() {
                     </div>
                   </motion.div>
 
-                  {/* ... existing form fields with same structure ... */}
-                  <Separator />
+                  <Separator className="bg-border" />
 
                   <motion.div
                     variants={fadeUp}
                     className="grid gap-4 sm:grid-cols-2"
                   >
                     <div className="space-y-2">
-                      <Label htmlFor="fullName">
+                      <Label htmlFor="fullName" className="font-heading">
                         {formData.vendorType === "business"
                           ? "Contact Person Name"
                           : "Full Name"}
@@ -603,6 +615,7 @@ export default function VendorOnboardingBook() {
                         value={formData.fullName}
                         onChange={(e) => setField("fullName", e.target.value)}
                         placeholder="Enter your full name"
+                        className="bg-input text-foreground"
                         aria-invalid={!!errors.fullName}
                       />
                       {errors.fullName && (
@@ -613,7 +626,7 @@ export default function VendorOnboardingBook() {
                     </div>
                     {formData.vendorType === "business" && (
                       <div className="space-y-2">
-                        <Label htmlFor="businessName">
+                        <Label htmlFor="businessName" className="font-heading">
                           Salon/Business Name
                         </Label>
                         <Input
@@ -623,6 +636,7 @@ export default function VendorOnboardingBook() {
                             setField("businessName", e.target.value)
                           }
                           placeholder="Enter salon/business name"
+                          className="bg-input text-foreground"
                           aria-invalid={!!errors.businessName}
                         />
                         {errors.businessName && (
@@ -634,7 +648,6 @@ export default function VendorOnboardingBook() {
                     )}
                   </motion.div>
 
-                  {/* ... existing phone, email, address, PAN, GSTIN fields remain the same ... */}
                   <motion.div
                     variants={fadeUp}
                     className="grid gap-4 sm:grid-cols-2"
@@ -642,7 +655,7 @@ export default function VendorOnboardingBook() {
                     <div className="space-y-2" id="phone">
                       <Label
                         htmlFor="phoneInput"
-                        className="flex items-center gap-2"
+                        className="flex items-center gap-2 font-heading"
                       >
                         <Phone className="h-4 w-4" />
                         Phone Number
@@ -653,6 +666,7 @@ export default function VendorOnboardingBook() {
                         value={formData.phone}
                         onChange={(e) => setField("phone", e.target.value)}
                         placeholder="+91 98765 43210"
+                        className="bg-input text-foreground"
                         aria-invalid={!!errors.phone}
                       />
                       {errors.phone && (
@@ -664,7 +678,7 @@ export default function VendorOnboardingBook() {
                     <div className="space-y-2" id="email">
                       <Label
                         htmlFor="emailInput"
-                        className="flex items-center gap-2"
+                        className="flex items-center gap-2 font-heading"
                       >
                         <Mail className="h-4 w-4" />
                         Email Address
@@ -675,6 +689,7 @@ export default function VendorOnboardingBook() {
                         value={formData.email}
                         onChange={(e) => setField("email", e.target.value)}
                         placeholder="your.email@example.com"
+                        className="bg-input text-foreground"
                         aria-invalid={!!errors.email}
                       />
                       {errors.email && (
@@ -692,7 +707,7 @@ export default function VendorOnboardingBook() {
                   >
                     <Label
                       htmlFor="addressInput"
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-2 font-heading"
                     >
                       <MapPin className="h-4 w-4" />
                       Address
@@ -703,6 +718,7 @@ export default function VendorOnboardingBook() {
                       onChange={(e) => setField("address", e.target.value)}
                       placeholder="Enter your complete address"
                       rows={3}
+                      className="bg-input text-foreground"
                       aria-invalid={!!errors.address}
                     />
                     {errors.address && (
@@ -717,7 +733,9 @@ export default function VendorOnboardingBook() {
                     className="grid gap-4 sm:grid-cols-2"
                   >
                     <div className="space-y-2" id="panNumber">
-                      <Label htmlFor="pan">PAN Number</Label>
+                      <Label htmlFor="pan" className="font-heading">
+                        PAN Number
+                      </Label>
                       <Input
                         id="pan"
                         value={formData.panNumber}
@@ -726,6 +744,7 @@ export default function VendorOnboardingBook() {
                         }
                         placeholder="ABCDE1234F"
                         maxLength={10}
+                        className="bg-input text-foreground"
                         aria-invalid={!!errors.panNumber}
                       />
                       {errors.panNumber && (
@@ -735,7 +754,9 @@ export default function VendorOnboardingBook() {
                       )}
                     </div>
                     <div className="space-y-2" id="gstin">
-                      <Label htmlFor="gstinInput">GSTIN (Optional)</Label>
+                      <Label htmlFor="gstinInput" className="font-heading">
+                        GSTIN (Optional)
+                      </Label>
                       <Input
                         id="gstinInput"
                         value={formData.gstin}
@@ -743,6 +764,7 @@ export default function VendorOnboardingBook() {
                           setField("gstin", e.target.value.toUpperCase())
                         }
                         placeholder="22AAAAA0000A1Z5"
+                        className="bg-input text-foreground"
                         aria-invalid={!!errors.gstin}
                       />
                       {errors.gstin && (
@@ -764,8 +786,8 @@ export default function VendorOnboardingBook() {
                   className="space-y-6"
                 >
                   <motion.div variants={fadeUp} className="space-y-4">
-                    <h3 className="flex items-center gap-2 font-medium">
-                      <Award className="h-4 w-4 text-teal-600" />
+                    <h3 className="flex items-center gap-2 font-medium font-heading">
+                      <Award className="h-4 w-4 text-primary" />
                       Beauty Service Category
                     </h3>
                     <div id="serviceCategory">
@@ -789,7 +811,6 @@ export default function VendorOnboardingBook() {
                     </div>
                   </motion.div>
 
-                  {/* ... rest of step 1 content remains the same structure ... */}
                   <motion.div
                     variants={fadeUp}
                     className="grid gap-4 sm:grid-cols-2"
@@ -797,7 +818,7 @@ export default function VendorOnboardingBook() {
                     <div className="space-y-2" id="experience">
                       <Label
                         htmlFor="expSel"
-                        className="flex items-center gap-2"
+                        className="flex items-center gap-2 font-heading"
                       >
                         <Calendar className="h-4 w-4" />
                         Years of Experience
@@ -818,7 +839,7 @@ export default function VendorOnboardingBook() {
                     <div className="space-y-2" id="workingHours">
                       <Label
                         htmlFor="whSel"
-                        className="flex items-center gap-2"
+                        className="flex items-center gap-2 font-heading"
                       >
                         <Clock className="h-4 w-4" />
                         Preferred Working Hours
@@ -840,13 +861,12 @@ export default function VendorOnboardingBook() {
                     </div>
                   </motion.div>
 
-                  {/* Service Areas as chips + suggestions */}
                   <motion.div
                     variants={fadeUp}
                     className="space-y-2"
                     id="serviceAreas"
                   >
-                    <Label className="flex items-center gap-2">
+                    <Label className="flex items-center gap-2 font-heading">
                       <MapPin className="h-4 w-4" />
                       Service Areas
                     </Label>
@@ -856,6 +876,7 @@ export default function VendorOnboardingBook() {
                           value={areaInput}
                           onChange={(e) => setAreaInput(e.target.value)}
                           placeholder="Add an area (e.g., Downtown)"
+                          className="bg-input text-foreground"
                           onKeyDown={(e) => {
                             if (e.key === "Enter") {
                               e.preventDefault();
@@ -868,6 +889,7 @@ export default function VendorOnboardingBook() {
                           type="button"
                           variant="secondary"
                           onClick={addArea}
+                          className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
                         >
                           Add
                         </Button>
@@ -881,12 +903,12 @@ export default function VendorOnboardingBook() {
                         {formData.serviceAreas.map((area) => (
                           <span
                             key={area}
-                            className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs text-indigo-900"
+                            className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1 text-xs text-accent-foreground"
                           >
                             {area}
                             <button
                               type="button"
-                              className="text-indigo-700 hover:text-indigo-900"
+                              className="text-accent-foreground hover:text-accent-foreground/80"
                               onClick={() => removeArea(area)}
                               aria-label={`Remove ${area}`}
                             >
@@ -908,7 +930,7 @@ export default function VendorOnboardingBook() {
                                 ]);
                               }
                             }}
-                            className="rounded-full border px-2 py-1 text-xs text-muted-foreground hover:bg-accent"
+                            className="rounded-full border border-muted px-2 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                           >
                             {s}
                           </button>
@@ -917,9 +939,8 @@ export default function VendorOnboardingBook() {
                     </div>
                   </motion.div>
 
-                  {/* Pricing Structured */}
                   <motion.div variants={fadeUp} className="space-y-4">
-                    <Label className="flex items-center gap-2">
+                    <Label className="flex items-center gap-2 font-heading">
                       <DollarSign className="h-4 w-4" />
                       Pricing
                     </Label>
@@ -955,13 +976,16 @@ export default function VendorOnboardingBook() {
 
                     <div className="grid gap-4 sm:grid-cols-3">
                       <div className="space-y-2" id="priceMin">
-                        <Label htmlFor="priceMinInput">Min Price</Label>
+                        <Label htmlFor="priceMinInput" className="font-heading">
+                          Min Price
+                        </Label>
                         <Input
                           id="priceMinInput"
                           inputMode="numeric"
                           value={formData.priceMin}
                           onChange={(e) => setField("priceMin", e.target.value)}
                           placeholder="e.g., 500"
+                          className="bg-input text-foreground"
                           aria-invalid={!!errors.priceMin}
                         />
                         {errors.priceMin && (
@@ -971,7 +995,7 @@ export default function VendorOnboardingBook() {
                         )}
                       </div>
                       <div className="space-y-2" id="priceMax">
-                        <Label htmlFor="priceMaxInput">
+                        <Label htmlFor="priceMaxInput" className="font-heading">
                           Max Price (optional)
                         </Label>
                         <Input
@@ -980,6 +1004,7 @@ export default function VendorOnboardingBook() {
                           value={formData.priceMax}
                           onChange={(e) => setField("priceMax", e.target.value)}
                           placeholder="e.g., 2000"
+                          className="bg-input text-foreground"
                           aria-invalid={!!errors.priceMax}
                         />
                         {errors.priceMax && (
@@ -989,7 +1014,9 @@ export default function VendorOnboardingBook() {
                         )}
                       </div>
                       <div className="space-y-2" id="unit">
-                        <Label htmlFor="unitInput">Unit</Label>
+                        <Label htmlFor="unitInput" className="font-heading">
+                          Unit
+                        </Label>
                         <CustomSelect
                           value={formData.unit}
                           onValueChange={(v) => setField("unit", v)}
@@ -1006,7 +1033,9 @@ export default function VendorOnboardingBook() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="pricingNotes">Notes (optional)</Label>
+                      <Label htmlFor="pricingNotes" className="font-heading">
+                        Notes (optional)
+                      </Label>
                       <Textarea
                         id="pricingNotes"
                         value={formData.pricingNotes}
@@ -1015,13 +1044,14 @@ export default function VendorOnboardingBook() {
                         }
                         placeholder="Add clarifications, inclusions/exclusions, visit charges, etc."
                         rows={3}
+                        className="bg-input text-foreground"
                       />
                     </div>
 
                     <div className="space-y-2">
                       <Label
                         htmlFor="portfolio"
-                        className="flex items-center gap-2"
+                        className="flex items-center gap-2 font-heading"
                       >
                         <Camera className="h-4 w-4" />
                         Portfolio/Past Work (Optional)
@@ -1032,6 +1062,7 @@ export default function VendorOnboardingBook() {
                         onChange={(e) => setField("portfolio", e.target.value)}
                         placeholder="Describe your notable work or achievements"
                         rows={3}
+                        className="bg-input text-foreground"
                       />
                     </div>
                   </motion.div>
@@ -1047,18 +1078,18 @@ export default function VendorOnboardingBook() {
                   className="space-y-6"
                 >
                   <motion.div variants={fadeUp} className="space-y-4">
-                    <h3 className="flex items-center gap-2 font-medium">
-                      <FileText className="h-4 w-4 text-teal-600" />
+                    <h3 className="flex items-center gap-2 font-medium font-heading">
+                      <FileText className="h-4 w-4 text-primary" />
                       Required Documents
                     </h3>
-                    <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+                    <div className="rounded-lg border border-muted bg-muted/10 p-4">
                       <div className="flex items-start gap-3">
-                        <AlertCircle className="mt-0.5 h-5 w-5 text-amber-600" />
+                        <AlertCircle className="mt-0.5 h-5 w-5 text-destructive" />
                         <div className="text-sm">
-                          <p className="font-medium text-amber-800">
+                          <p className="font-medium text-destructive font-heading">
                             Document Requirements
                           </p>
-                          <p className="text-amber-700">
+                          <p className="text-muted-foreground">
                             Please ensure all documents are clear, in
                             PDF/JPG/PNG format (max 5MB each).
                           </p>
@@ -1146,13 +1177,14 @@ export default function VendorOnboardingBook() {
                     </div>
                   </motion.div>
 
-                  {/* Structured Bank Info */}
                   <motion.div
                     variants={fadeUp}
                     className="grid gap-4 sm:grid-cols-3"
                   >
                     <div className="space-y-2" id="bankAccountNumber">
-                      <Label htmlFor="accNo">Account Number</Label>
+                      <Label htmlFor="accNo" className="font-heading">
+                        Account Number
+                      </Label>
                       <Input
                         id="accNo"
                         inputMode="numeric"
@@ -1161,6 +1193,7 @@ export default function VendorOnboardingBook() {
                           setField("bankAccountNumber", e.target.value)
                         }
                         placeholder="XXXXXXXXXXXX"
+                        className="bg-input text-foreground"
                         aria-invalid={!!errors.bankAccountNumber}
                       />
                       {errors.bankAccountNumber && (
@@ -1170,7 +1203,9 @@ export default function VendorOnboardingBook() {
                       )}
                     </div>
                     <div className="space-y-2" id="bankIfsc">
-                      <Label htmlFor="ifsc">IFSC</Label>
+                      <Label htmlFor="ifsc" className="font-heading">
+                        IFSC
+                      </Label>
                       <Input
                         id="ifsc"
                         value={formData.bankIfsc}
@@ -1178,6 +1213,7 @@ export default function VendorOnboardingBook() {
                           setField("bankIfsc", e.target.value.toUpperCase())
                         }
                         placeholder="HDFC0001234"
+                        className="bg-input text-foreground"
                         aria-invalid={!!errors.bankIfsc}
                       />
                       {errors.bankIfsc && (
@@ -1187,12 +1223,15 @@ export default function VendorOnboardingBook() {
                       )}
                     </div>
                     <div className="space-y-2" id="bankName">
-                      <Label htmlFor="bankNameInput">Bank Name</Label>
+                      <Label htmlFor="bankNameInput" className="font-heading">
+                        Bank Name
+                      </Label>
                       <Input
                         id="bankNameInput"
                         value={formData.bankName}
                         onChange={(e) => setField("bankName", e.target.value)}
                         placeholder="HDFC Bank"
+                        className="bg-input text-foreground"
                         aria-invalid={!!errors.bankName}
                       />
                       {errors.bankName && (
@@ -1214,23 +1253,22 @@ export default function VendorOnboardingBook() {
                   className="space-y-6"
                 >
                   <motion.div variants={fadeUp}>
-                    <h3 className="flex items-center gap-2 font-medium">
-                      <CheckCircle2 className="h-4 w-4 text-teal-600" />
+                    <h3 className="flex items-center gap-2 font-medium font-heading">
+                      <CheckCircle2 className="h-4 w-4 text-primary" />
                       Review Your Information
                     </h3>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className="mt-1 text-sm text-muted-foreground font-sans">
                       Please review all information before submitting your
                       application.
                     </p>
                   </motion.div>
 
-                  {/* Basic Info */}
                   <motion.div variants={fadeUp} className="space-y-4">
-                    <Card>
+                    <Card className="bg-card text-card-foreground">
                       <CardHeader className="pb-3 flex items-center justify-between">
-                        <CardTitle className="text-lg">
+                        <CardTitle className="text-lg font-heading">
                           Basic Information{" "}
-                          <span className="text-sm text-muted-foreground">
+                          <span className="text-sm text-muted-foreground font-sans">
                             (Step 1)
                           </span>
                         </CardTitle>
@@ -1238,12 +1276,12 @@ export default function VendorOnboardingBook() {
                           variant="outline"
                           size="sm"
                           onClick={() => setCurrentStep(0)}
-                          className="gap-2"
+                          className="gap-2 bg-transparent border-primary text-primary hover:accent/10"
                         >
                           <Edit3 className="h-4 w-4" /> Edit
                         </Button>
                       </CardHeader>
-                      <CardContent className="space-y-2 text-sm">
+                      <CardContent className="space-y-2 text-sm font-sans">
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">Type:</span>
                           <span>{formData.vendorType || "Not provided"}</span>
@@ -1294,13 +1332,12 @@ export default function VendorOnboardingBook() {
                     </Card>
                   </motion.div>
 
-                  {/* Service Details */}
                   <motion.div variants={fadeUp} className="space-y-4">
-                    <Card>
+                    <Card className="bg-card text-card-foreground">
                       <CardHeader className="pb-3 flex items-center justify-between">
-                        <CardTitle className="text-lg">
+                        <CardTitle className="text-lg font-heading">
                           Service Details{" "}
-                          <span className="text-sm text-muted-foreground">
+                          <span className="text-sm text-muted-foreground font-sans">
                             (Step 2)
                           </span>
                         </CardTitle>
@@ -1308,12 +1345,12 @@ export default function VendorOnboardingBook() {
                           variant="outline"
                           size="sm"
                           onClick={() => setCurrentStep(1)}
-                          className="gap-2"
+                          className="gap-2 bg-transparent border-primary text-primary hover:accent/10"
                         >
                           <Edit3 className="h-4 w-4" /> Edit
                         </Button>
                       </CardHeader>
-                      <CardContent className="space-y-2 text-sm">
+                      <CardContent className="space-y-2 text-sm font-sans">
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">
                             Category:
@@ -1352,7 +1389,7 @@ export default function VendorOnboardingBook() {
                             {formData.serviceAreas.join(", ") || "Not provided"}
                           </span>
                         </div>
-                        <Separator />
+                        <Separator className="bg-border" />
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">
                             Pricing:
@@ -1390,13 +1427,12 @@ export default function VendorOnboardingBook() {
                     </Card>
                   </motion.div>
 
-                  {/* Documents */}
                   <motion.div variants={fadeUp} className="space-y-4">
-                    <Card>
+                    <Card className="bg-card text-card-foreground">
                       <CardHeader className="pb-3 flex items-center justify-between">
-                        <CardTitle className="text-lg">
+                        <CardTitle className="text-lg font-heading">
                           Documents & KYC{" "}
-                          <span className="text-sm text-muted-foreground">
+                          <span className="text-sm text-muted-foreground font-sans">
                             (Step 3)
                           </span>
                         </CardTitle>
@@ -1404,12 +1440,12 @@ export default function VendorOnboardingBook() {
                           variant="outline"
                           size="sm"
                           onClick={() => setCurrentStep(2)}
-                          className="gap-2"
+                          className="gap-2 bg-transparent border-primary text-primary hover:accent/10"
                         >
                           <Edit3 className="h-4 w-4" /> Edit
                         </Button>
                       </CardHeader>
-                      <CardContent className="space-y-2 text-sm">
+                      <CardContent className="space-y-2 text-sm font-sans">
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">
                             Identity Proof:
@@ -1452,7 +1488,7 @@ export default function VendorOnboardingBook() {
                               : "Not uploaded"}
                           </span>
                         </div>
-                        <Separator />
+                        <Separator className="bg-border" />
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">
                             Bank Name:
@@ -1475,7 +1511,6 @@ export default function VendorOnboardingBook() {
                     </Card>
                   </motion.div>
 
-                  {/* Terms + Next steps */}
                   <motion.div variants={fadeUp} className="space-y-4">
                     <div className="flex items-center space-x-2">
                       <Checkbox
@@ -1485,17 +1520,20 @@ export default function VendorOnboardingBook() {
                           setField("agreedToTerms", !!checked)
                         }
                       />
-                      <Label htmlFor="terms" className="text-sm leading-none">
+                      <Label
+                        htmlFor="terms"
+                        className="text-sm leading-none font-sans"
+                      >
                         I agree to the terms and conditions, privacy policy, and
                         code of conduct
                       </Label>
                     </div>
 
-                    <div className="rounded-lg bg-indigo-50 p-4">
-                      <h4 className="font-medium text-indigo-900">
+                    <div className="rounded-lg bg-primary text-accent-foreground p-4 ">
+                      <h4 className="font-medium font-heading text-accent">
                         What happens next?
                       </h4>
-                      <ul className="mt-2 space-y-1 text-sm text-indigo-800">
+                      <ul className="mt-2 space-y-1 text-sm font-sans">
                         <li>• Document verification (1-2 business days)</li>
                         <li>• Background check and approval</li>
                         <li>• Platform training and onboarding</li>
@@ -1506,7 +1544,6 @@ export default function VendorOnboardingBook() {
                 </motion.div>
               )}
 
-              {/* Navigation Buttons */}
               <motion.div
                 variants={fadeUp}
                 className="flex flex-col gap-3 pt-6 sm:flex-row sm:justify-between"
@@ -1515,7 +1552,7 @@ export default function VendorOnboardingBook() {
                   variant="outline"
                   onClick={prevStep}
                   disabled={currentStep === 0}
-                  className="sm:w-auto bg-transparent border-teal-200 text-teal-700 hover:bg-teal-50"
+                  className="sm:w-auto bg-transparent border-primary text-primary hover:bg-primary/10"
                 >
                   Previous
                 </Button>
@@ -1523,14 +1560,13 @@ export default function VendorOnboardingBook() {
                 {currentStep < steps.length - 1 ? (
                   <Button
                     onClick={nextStep}
-                    className="bg-teal-600 hover:bg-teal-700 sm:w-auto shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105"
+                    className="bg-primary text-primary-foreground sm:w-auto beauty-glow animate-gradient"
                   >
                     Continue
                   </Button>
                 ) : (
                   <Button
                     onClick={() => {
-                      // Final validation before submit
                       if (!validateStep(2)) {
                         setCurrentStep(2);
                         return;
@@ -1541,7 +1577,6 @@ export default function VendorOnboardingBook() {
                         );
                         return;
                       }
-                      // Simulate submit
                       console.log(
                         "[v0] Submitted beauty professional application:",
                         formData
@@ -1551,7 +1586,7 @@ export default function VendorOnboardingBook() {
                       );
                     }}
                     disabled={!formData.agreedToTerms}
-                    className="bg-teal-600 hover:bg-teal-700 sm:w-auto shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105"
+                    className="bg-primary text-primary-foreground sm:w-auto beauty-glow animate-gradient"
                   >
                     Submit Application
                   </Button>
@@ -1562,7 +1597,7 @@ export default function VendorOnboardingBook() {
         </motion.div>
       </section>
 
-      <section className="bg-teal-50 mt-12">
+      <section className="bg-secondary mt-12">
         <motion.div
           className="mx-auto max-w-6xl px-4 py-8 text-center"
           initial={{ opacity: 0, y: 20 }}
@@ -1570,22 +1605,24 @@ export default function VendorOnboardingBook() {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <h2 className="text-xl font-semibold md:text-2xl">Need Help?</h2>
-          <p className="mt-2 text-muted-foreground">
+          <h2 className="text-xl md:text-2xl font-heading text-accent">
+            Need Help?
+          </h2>
+          <p className="mt-2 text-muted-foreground font-sans">
             Our team is here to support you through the beauty professional
             onboarding process
           </p>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <Button
               variant="outline"
-              className="flex items-center gap-2 bg-transparent border-teal-200 text-teal-700 hover:bg-teal-50"
+              className="flex items-center gap-2 bg-transparent border-primary text-primary hover:bg-primary/10"
             >
               <Phone className="h-4 w-4" />
               Call Support
             </Button>
             <Button
               variant="outline"
-              className="flex items-center gap-2 bg-transparent border-teal-200 text-teal-700 hover:bg-teal-50"
+              className="flex items-center gap-2 bg-transparent border-primary text-primary hover:bg-primary/10"
             >
               <Mail className="h-4 w-4" />
               Email Us
@@ -1595,17 +1632,17 @@ export default function VendorOnboardingBook() {
       </section>
 
       <div className="fixed top-10 left-10 opacity-20 pointer-events-none">
-        <div className="w-20 h-20 bg-teal-200 rounded-full animate-pulse" />
+        <div className="w-20 h-20 bg-primary/50 rounded-full animate-float" />
       </div>
       <div className="fixed bottom-10 right-10 opacity-20 pointer-events-none">
         <div
-          className="w-16 h-16 bg-emerald-200 rounded-full animate-pulse"
+          className="w-16 h-16 bg-secondary/50 rounded-full animate-float"
           style={{ animationDelay: "1s" }}
         />
       </div>
       <div className="fixed top-1/3 right-20 opacity-20 pointer-events-none">
         <div
-          className="w-12 h-12 bg-teal-300 rounded-full animate-pulse"
+          className="w-12 h-12 bg-accent/50 rounded-full animate-float"
           style={{ animationDelay: "2s" }}
         />
       </div>

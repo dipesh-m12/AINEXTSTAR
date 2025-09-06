@@ -1,4 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -26,7 +28,15 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { z } from "zod";
+
+// Define booking schema for validation
+
+// Mock API function for booking creation
+const mockPostBooking = async () => {
+  // Simulate API call
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  return { status: "CONFIRMED" };
+};
 
 interface Booking {
   provider_id: string;
@@ -68,23 +78,6 @@ const TIME_SLOTS = [
   { time: "17:00", label: "5:00 PM" },
   { time: "18:00", label: "6:00 PM" },
 ];
-
-// Mock API function with delay
-const mockPostBooking = async (bookingData: any) => {
-  await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulate 1000ms delay
-  return {
-    id: bookingData.id,
-    status: "CONFIRMED",
-  };
-};
-
-// Zod schema for booking validation
-const bookingSchema = z.object({
-  id: z.string(),
-  service_id: z.string(),
-  provider_id: z.string(),
-  slot_start: z.string(),
-});
 
 export default function CheckoutPage() {
   const location = useLocation();
@@ -182,20 +175,15 @@ export default function CheckoutPage() {
 
     try {
       // Validate booking data
-      const validatedBooking = bookingSchema.parse({
-        id: booking.id,
-        service_id: booking.service_id,
-        provider_id: booking.provider_id || "prov_1", // Fallback provider_id
-        slot_start: `${timeSlotData.date}T${timeSlotData.time}:00Z`,
-      });
+      // const validatedBooking = bookingSchema.parse({
+      //   id: booking.id,
+      //   service_id: booking.service_id,
+      //   provider_id: booking.provider_id || "prov_1", // Fallback provider_id
+      //   slot_start: `${timeSlotData.date}T${timeSlotData.time}:00Z`,
+      // });
 
       // Simulate booking creation with mock API
-      const bookingResponse = await mockPostBooking({
-        ...validatedBooking,
-        address: editFormData.address,
-        phone: editFormData.phone,
-        notes: editFormData.notes,
-      });
+      const bookingResponse = await mockPostBooking();
 
       if (bookingResponse.status !== "CONFIRMED") {
         throw new Error("Booking confirmation failed");
@@ -233,9 +221,8 @@ export default function CheckoutPage() {
                   totalAmount,
                 },
               });
-            } catch (e) {
-              console.log(e);
-              setError("Payment verification failed");
+            } catch (err: any) {
+              setError(err.message || "Payment verification failed");
               setIsProcessing(false);
             }
           },
@@ -358,7 +345,7 @@ export default function CheckoutPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="border-border hover:bg-muted"
+                        className="border-border hover:accent"
                       >
                         Edit
                       </Button>
@@ -411,8 +398,8 @@ export default function CheckoutPage() {
               <CardContent className="p-6">
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-3">
-                    <div className="p-2 bg-accent/20 rounded-lg">
-                      <Clock className="h-4 w-4 text-accent-foreground" />
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                      <Clock className="h-4 w-4 text-primary" />
                     </div>
                     <div>
                       <h4 className="font-medium text-foreground mb-1">
@@ -449,7 +436,7 @@ export default function CheckoutPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="border-border hover:bg-muted"
+                        className="border-border hover:accent"
                       >
                         Change
                       </Button>
@@ -607,6 +594,7 @@ export default function CheckoutPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
+                {error && <p className="text-sm text-red-500">{error}</p>}
                 <div className="space-y-3">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">
@@ -650,7 +638,7 @@ export default function CheckoutPage() {
                           "relative h-10",
                           selectedTip === tip.value && !useCustomTip
                             ? "bg-primary hover:bg-primary/90 text-primary-foreground"
-                            : "border-border hover:bg-muted"
+                            : "border-border hover:accent"
                         )}
                       >
                         {tip.label}
@@ -672,7 +660,7 @@ export default function CheckoutPage() {
                         "flex-1",
                         useCustomTip
                           ? "bg-primary hover:bg-primary/90 text-primary-foreground"
-                          : "border-border hover:bg-muted"
+                          : "border-border hover:accent"
                       )}
                     >
                       Custom

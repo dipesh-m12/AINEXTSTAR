@@ -45,7 +45,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useNavigate } from "react-router-dom";
 
 // Mock user data
 const mockUser = {
@@ -157,7 +156,6 @@ interface Booking {
 }
 
 export default function ProfilePage() {
-  const navigate = useNavigate();
   const [user, setUser] = useState(mockUser);
   const [bookings, setBookings] = useState<Booking[]>(mockBookings);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -217,7 +215,7 @@ export default function ProfilePage() {
       PENDING: {
         variant: "outline" as const,
         className:
-          "bg-amber-50 text-amber-700 border-amber-300 hover:bg-amber-100",
+          "bg-yellow-50 text-yellow-700 border-yellow-300 hover:bg-yellow-100 dark:bg-yellow-950/20 dark:text-yellow-400 dark:border-yellow-800",
         icon: Clock,
       },
       CONFIRMED: {
@@ -229,7 +227,7 @@ export default function ProfilePage() {
       COMPLETED: {
         variant: "outline" as const,
         className:
-          "bg-accent/20 text-accent-foreground border-accent/40 hover:bg-accent/30",
+          "bg-green-50 text-green-700 border-green-300 hover:bg-green-100 dark:bg-green-950/20 dark:text-green-400 dark:border-green-800",
         icon: CheckCircle,
       },
       CANCELLED: {
@@ -253,10 +251,14 @@ export default function ProfilePage() {
 
   const getCategoryBadge = (category: string) => {
     const categoryColors = {
-      "Hair Care": "bg-primary/15 text-primary border-primary/25",
-      Skincare: "bg-accent/25 text-accent-foreground border-accent/40",
-      "Nail Care": "bg-secondary/60 text-secondary-foreground border-secondary",
-      Makeup: "bg-muted/80 text-muted-foreground border-border",
+      "Hair Care":
+        "bg-purple-100 text-purple-800 border-purple-300 dark:bg-purple-950/30 dark:text-purple-300 dark:border-purple-700",
+      Skincare:
+        "bg-pink-100 text-pink-800 border-pink-300 dark:bg-pink-950/30 dark:text-pink-300 dark:border-pink-700",
+      "Nail Care":
+        "bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/30 dark:text-rose-300 dark:border-rose-700",
+      Makeup:
+        "bg-violet-100 text-violet-800 border-violet-300 dark:bg-violet-950/30 dark:text-violet-300 dark:border-violet-700",
     };
 
     return (
@@ -321,110 +323,114 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen salon-gradient-bg">
       {/* Header */}
-      <div className="bg-card/80 backdrop-blur-sm border-b border-border sticky top-0 z-40 shadow-sm">
-        <div className="mx-auto max-w-7xl px-4 py-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="font-heading text-3xl font-bold text-foreground">
-                My Profile
-              </h1>
-              <p className="text-muted-foreground mt-2 text-lg">
-                Manage your account and beauty appointments
-              </p>
+      <div className="bg-card/90 backdrop-blur-md border-b border-border/50 sticky top-0 z-40 shadow-lg">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="py-4 sm:py-6 lg:py-8">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="text-center sm:text-left">
+                <h1 className="salon-title text-2xl sm:text-3xl lg:text-4xl font-bold mb-1 sm:mb-2">
+                  My Profile
+                </h1>
+                <p className="text-muted-foreground text-sm sm:text-base lg:text-lg salon-accent">
+                  Manage your beauty journey
+                </p>
+              </div>
+              <Button
+                onClick={() => {
+                  /* navigate("/book-service") */
+                }}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xl hover:shadow-2xl transition-all duration-300 px-4 sm:px-6 lg:px-8 py-2 sm:py-3 text-sm sm:text-base font-medium w-full sm:w-auto"
+              >
+                <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
+                Book Service
+              </Button>
             </div>
-            <Button
-              onClick={() => navigate("/book-service")}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-200 px-6 py-2.5"
-            >
-              <Sparkles className="w-4 h-4 mr-2" />
-              Book Service
-            </Button>
           </div>
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 sm:gap-8 lg:gap-10">
           {/* Profile Information */}
-          <div className="lg:col-span-1">
-            <Card className="shadow-lg border-border bg-card">
-              <CardHeader className="pb-4">
+          <div className="xl:col-span-1">
+            <Card className="border-border/50 bg-card/95 backdrop-blur-sm">
+              <CardHeader className="pb-4 sm:pb-6 bg-gradient-to-br from-primary/10 to-secondary/20 rounded-t-lg border-b border-border/30">
                 <CardTitle className="flex items-center justify-between">
-                  <span className="text-card-foreground font-semibold">
+                  <span className="text-card-foreground font-heading text-lg sm:text-xl">
                     Profile Information
                   </span>
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => setIsEditingProfile(true)}
-                    className="text-primary hover:text-primary/80 hover:bg-primary/10"
+                    className="text-primary hover:text-primary/80 hover:bg-primary/10 rounded-full"
                   >
                     <Edit className="w-4 h-4 mr-2" />
-                    Edit
+                    <span className="hidden sm:inline">Edit</span>
                   </Button>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="flex items-center space-x-4 mb-6">
-                  <div className="w-20 h-20 bg-primary rounded-full flex items-center justify-center shadow-lg">
-                    <User className="w-10 h-10 text-primary-foreground" />
+              <CardContent className="space-y-6 sm:space-y-8 p-4 sm:p-6 lg:p-8">
+                <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 mb-6 sm:mb-8">
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center shadow-xl">
+                    <User className="w-10 h-10 sm:w-12 sm:h-12 text-primary-foreground" />
                   </div>
-                  <div>
-                    <h3 className="font-bold text-xl text-card-foreground">
+                  <div className="text-center sm:text-left">
+                    <h3 className="font-heading font-bold text-xl sm:text-2xl text-card-foreground mb-1">
                       {user.name}
                     </h3>
-                    <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
-                      <Award className="w-3 h-3" />
+                    <p className="text-xs sm:text-sm text-muted-foreground flex items-center justify-center sm:justify-start gap-2 mt-2">
+                      <Award className="w-4 h-4 text-primary" />
                       Member since{" "}
                       {new Date(user.joinedDate).toLocaleDateString("en-IN")}
                     </p>
                   </div>
                 </div>
 
-                <div className="space-y-4">
-                  <div className="flex items-center space-x-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
-                    <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center">
-                      <Mail className="w-4 h-4 text-primary" />
+                <div className="space-y-4 sm:space-y-5">
+                  <div className="flex items-center space-x-3 sm:space-x-4 p-3 sm:p-4 rounded-xl bg-gradient-to-r from-primary/5 to-secondary/10 hover:from-primary/10 hover:to-secondary/15 transition-all duration-200 border border-primary/20">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-primary/20 rounded-full flex items-center justify-center">
+                      <Mail className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
                     </div>
-                    <span className="text-sm text-card-foreground">
+                    <span className="text-xs sm:text-sm text-card-foreground font-medium break-all">
                       {user.email}
                     </span>
                   </div>
-                  <div className="flex items-center space-x-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
-                    <div className="w-8 h-8 bg-accent/30 rounded-full flex items-center justify-center">
-                      <Phone className="w-4 h-4 text-accent-foreground" />
+                  <div className="flex items-center space-x-3 sm:space-x-4 p-3 sm:p-4 rounded-xl bg-gradient-to-r from-secondary/5 to-primary/10 hover:from-secondary/10 hover:to-primary/15 transition-all duration-200 border border-secondary/20">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-secondary/30 rounded-full flex items-center justify-center">
+                      <Phone className="w-4 h-4 sm:w-5 sm:h-5 text-secondary-foreground" />
                     </div>
-                    <span className="text-sm text-card-foreground">
+                    <span className="text-xs sm:text-sm text-card-foreground font-medium">
                       {user.phone}
                     </span>
                   </div>
-                  <div className="flex items-start space-x-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
-                    <div className="w-8 h-8 bg-secondary/80 rounded-full flex items-center justify-center mt-0.5">
-                      <MapPin className="w-4 h-4 text-secondary-foreground" />
+                  <div className="flex items-start space-x-3 sm:space-x-4 p-3 sm:p-4 rounded-xl bg-gradient-to-r from-muted/30 to-secondary/10 hover:from-muted/40 hover:to-secondary/15 transition-all duration-200 border border-muted/30">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-muted/50 rounded-full flex items-center justify-center mt-1">
+                      <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
                     </div>
-                    <span className="text-sm text-card-foreground">
+                    <span className="text-xs sm:text-sm text-card-foreground font-medium leading-relaxed">
                       {user.address}
                     </span>
                   </div>
                 </div>
 
-                <div className="pt-6 border-t border-border">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="text-center p-4 bg-primary/10 rounded-lg border border-primary/20">
-                      <div className="text-2xl font-bold text-primary">
+                <div className="pt-6 sm:pt-8 border-t border-border/30">
+                  <div className="grid grid-cols-2 gap-4 sm:gap-6">
+                    <div className="text-center p-4 sm:p-6 bg-gradient-to-br from-primary/15 to-primary/10 rounded-xl border border-primary/30">
+                      <div className="text-2xl sm:text-3xl font-heading font-bold text-primary mb-1">
                         {user.totalBookings}
                       </div>
-                      <div className="text-xs text-primary/70 font-medium">
-                        Total Bookings
+                      <div className="text-xs text-primary/70 font-medium uppercase tracking-wide">
+                        Total Services
                       </div>
                     </div>
-                    <div className="text-center p-4 bg-accent/20 rounded-lg border border-accent/30">
-                      <div className="text-2xl font-bold text-accent-foreground">
+                    <div className="text-center p-4 sm:p-6 bg-gradient-to-br from-secondary/15 to-secondary/10 rounded-xl border border-secondary/30">
+                      <div className="text-2xl sm:text-3xl font-heading font-bold text-secondary-foreground mb-1">
                         {upcomingBookings.length}
                       </div>
-                      <div className="text-xs text-accent-foreground/70 font-medium">
+                      <div className="text-xs text-secondary-foreground/70 font-medium uppercase tracking-wide">
                         Upcoming
                       </div>
                     </div>
@@ -435,63 +441,65 @@ export default function ProfilePage() {
           </div>
 
           {/* Bookings Section */}
-          <div className="lg:col-span-2 space-y-8">
+          <div className="xl:col-span-2 space-y-6 sm:space-y-8 lg:space-y-10">
             {/* Upcoming Bookings */}
-            <Card className="shadow-lg border-border bg-card">
-              <CardHeader className="bg-primary/5 rounded-t-lg border-b border-primary/20">
-                <CardTitle className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                    <Calendar className="w-5 h-5 text-primary-foreground" />
+            <Card className="border-border/50 bg-card/95 backdrop-blur-sm">
+              <CardHeader className="bg-gradient-to-br from-primary/15 to-secondary/10 rounded-t-lg border-b border-border/30 p-4 sm:p-6 lg:p-8">
+                <CardTitle className="flex items-center gap-3 sm:gap-4">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg">
+                    <Calendar className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-primary-foreground" />
                   </div>
                   <div>
-                    <div className="text-card-foreground font-bold">
+                    <div className="text-card-foreground font-heading text-lg sm:text-xl lg:text-2xl font-bold">
                       Upcoming Appointments
                     </div>
-                    <div className="text-sm text-muted-foreground font-normal">
-                      {upcomingBookings.length} scheduled
+                    <div className="text-sm sm:text-base text-muted-foreground font-normal">
+                      {upcomingBookings.length} scheduled sessions
                     </div>
                   </div>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-6">
+              <CardContent className="p-4 sm:p-6 lg:p-8">
                 {upcomingBookings.length === 0 ? (
-                  <div className="text-center py-12">
-                    <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Calendar className="w-8 h-8 text-muted-foreground" />
+                  <div className="text-center py-12 sm:py-16">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-muted/50 to-muted/30 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
+                      <Calendar className="w-8 h-8 sm:w-10 sm:h-10 text-muted-foreground" />
                     </div>
-                    <p className="text-muted-foreground text-lg mb-2">
+                    <p className="text-muted-foreground text-lg sm:text-xl mb-2 sm:mb-3 font-heading">
                       No upcoming appointments
                     </p>
-                    <p className="text-muted-foreground/60 text-sm mb-6">
-                      Book your next beauty session
+                    <p className="text-muted-foreground/60 text-sm sm:text-base mb-6 sm:mb-8 salon-accent">
+                      Time for your next beauty session
                     </p>
                     <Button
-                      className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-200"
-                      onClick={() => navigate("/book-service")}
+                      className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xl hover:shadow-2xl transition-all duration-300 px-6 sm:px-8 py-2 sm:py-3 text-sm sm:text-base font-medium"
+                      onClick={() => {
+                        /* navigate("/book-service") */
+                      }}
                     >
-                      <Sparkles className="w-4 h-4 mr-2" />
+                      <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
                       Book a Service
                     </Button>
                   </div>
                 ) : (
-                  <div className="space-y-4">
+                  <div className="space-y-4 sm:space-y-6">
                     {upcomingBookings.map((booking) => (
                       <div
                         key={booking.id}
-                        className="group border border-border rounded-xl p-6 hover:shadow-lg hover:border-primary/30 transition-all duration-200 bg-card"
+                        className="group border border-border/50 rounded-2xl p-4 sm:p-6 lg:p-8 hover:shadow-xl hover:border-primary/40 transition-all duration-300 bg-gradient-to-br from-card/80 to-card/60 backdrop-blur-sm"
                       >
                         <div className="flex justify-between items-start">
-                          <div className="flex-1">
-                            <div className="flex items-start justify-between mb-3">
-                              <div>
-                                <h4 className="font-bold text-lg text-card-foreground mb-1">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-col sm:flex-row sm:items-start justify-between mb-3 sm:mb-4 gap-3 sm:gap-4">
+                              <div className="min-w-0 flex-1">
+                                <h4 className="font-heading font-bold text-lg sm:text-xl text-card-foreground mb-1 sm:mb-2 truncate">
                                   {booking.service_name}
                                 </h4>
-                                <p className="text-muted-foreground font-medium">
+                                <p className="text-muted-foreground font-medium text-sm sm:text-base">
                                   {booking.provider_name}
                                 </p>
                               </div>
-                              <div className="flex items-center space-x-3">
+                              <div className="flex items-center justify-between sm:justify-end space-x-2 sm:space-x-4 flex-wrap gap-2">
                                 {booking.category &&
                                   getCategoryBadge(booking.category)}
                                 {getStatusBadge(booking.status)}
@@ -501,14 +509,14 @@ export default function ProfilePage() {
                                       <Button
                                         variant="ghost"
                                         size="sm"
-                                        className="h-8 w-8 p-0 hover:bg-muted"
+                                        className="h-8 w-8 sm:h-10 sm:w-10 p-0 hover:bg-muted/50 rounded-full"
                                       >
-                                        <MoreVertical className="h-4 w-4 text-muted-foreground" />
+                                        <MoreVertical className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
                                       </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent
                                       align="end"
-                                      className="w-40"
+                                      className="w-48 bg-card border-border shadow-xl"
                                     >
                                       <DropdownMenuItem
                                         onClick={() => {
@@ -519,9 +527,9 @@ export default function ProfilePage() {
                                           });
                                           setShowRescheduleModal(true);
                                         }}
-                                        className="text-accent-foreground hover:bg-accent/20"
+                                        className="text-secondary-foreground hover:bg-secondary/20 py-3"
                                       >
-                                        <RotateCcw className="h-4 w-4 mr-2" />
+                                        <RotateCcw className="h-4 w-4 mr-3" />
                                         Reschedule
                                       </DropdownMenuItem>
                                       <DropdownMenuItem
@@ -529,9 +537,9 @@ export default function ProfilePage() {
                                           setSelectedBooking(booking);
                                           setShowCancelDialog(true);
                                         }}
-                                        className="text-destructive hover:bg-destructive/10"
+                                        className="text-destructive hover:bg-destructive/10 py-3"
                                       >
-                                        <Trash2 className="h-4 w-4 mr-2" />
+                                        <Trash2 className="h-4 w-4 mr-3" />
                                         Cancel
                                       </DropdownMenuItem>
                                     </DropdownMenuContent>
@@ -540,39 +548,44 @@ export default function ProfilePage() {
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-6 text-sm text-muted-foreground mb-3">
-                              <span className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-lg">
-                                <Calendar className="w-4 h-4 text-muted-foreground" />
-                                {new Date(booking.date).toLocaleDateString(
-                                  "en-IN",
-                                  {
-                                    weekday: "short",
-                                    month: "short",
-                                    day: "numeric",
-                                  }
-                                )}
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-8 text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">
+                              <span className="flex items-center gap-2 sm:gap-3 bg-muted/30 px-3 sm:px-4 py-2 rounded-lg">
+                                <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
+                                <span className="whitespace-nowrap">
+                                  {new Date(booking.date).toLocaleDateString(
+                                    "en-IN",
+                                    {
+                                      weekday: "short",
+                                      month: "short",
+                                      day: "numeric",
+                                    }
+                                  )}
+                                </span>
                               </span>
-                              <span className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-lg">
-                                <Clock className="w-4 h-4 text-muted-foreground" />
+                              <span className="flex items-center gap-2 sm:gap-3 bg-muted/30 px-3 sm:px-4 py-2 rounded-lg">
+                                <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-secondary-foreground" />
                                 {booking.time}
                               </span>
-                              <span className="font-bold text-lg text-primary">
+                              <span className="font-heading font-bold text-base sm:text-xl text-primary">
                                 ₹{booking.price.toLocaleString()}
                               </span>
                             </div>
 
                             {booking.rating && (
-                              <div className="flex items-center gap-1 mb-2">
-                                <Star className="w-4 h-4 text-amber-400 fill-current" />
-                                <span className="text-sm font-medium text-card-foreground">
+                              <div className="flex items-center gap-2 mb-3">
+                                <Star className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 fill-current" />
+                                <span className="text-xs sm:text-sm font-medium text-card-foreground">
                                   {booking.rating}
+                                </span>
+                                <span className="text-xs text-muted-foreground">
+                                  rating
                                 </span>
                               </div>
                             )}
 
                             {booking.notes && (
-                              <div className="mt-3 p-3 bg-accent/10 rounded-lg border-l-4 border-accent">
-                                <p className="text-sm text-accent-foreground italic">
+                              <div className="mt-3 sm:mt-4 p-3 sm:p-4 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-xl border-l-4 border-primary">
+                                <p className="text-xs sm:text-sm text-card-foreground italic font-medium">
                                   Note: {booking.notes}
                                 </p>
                               </div>
@@ -587,60 +600,60 @@ export default function ProfilePage() {
             </Card>
 
             {/* Past Bookings */}
-            <Card className="shadow-lg border-border bg-card">
-              <CardHeader className="bg-muted/30 rounded-t-lg border-b border-border">
-                <CardTitle className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-muted-foreground rounded-lg flex items-center justify-center">
-                    <CheckCircle className="w-5 h-5 text-background" />
+            <Card className="border-border/50 bg-card/95 backdrop-blur-sm">
+              <CardHeader className="bg-gradient-to-br from-muted/20 to-secondary/10 rounded-t-lg border-b border-border/30 p-4 sm:p-6 lg:p-8">
+                <CardTitle className="flex items-center gap-3 sm:gap-4">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 bg-muted-foreground rounded-xl flex items-center justify-center shadow-lg">
+                    <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-background" />
                   </div>
                   <div>
-                    <div className="text-card-foreground font-bold">
+                    <div className="text-card-foreground font-heading text-lg sm:text-xl lg:text-2xl font-bold">
                       Past Appointments
                     </div>
-                    <div className="text-sm text-muted-foreground font-normal">
-                      {pastBookings.length} completed
+                    <div className="text-sm sm:text-base text-muted-foreground font-normal">
+                      {pastBookings.length} completed sessions
                     </div>
                   </div>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-6">
+              <CardContent className="p-4 sm:p-6 lg:p-8">
                 {pastBookings.length === 0 ? (
-                  <div className="text-center py-12">
-                    <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-                      <AlertCircle className="w-8 h-8 text-muted-foreground" />
+                  <div className="text-center py-12 sm:py-16">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-muted/50 to-muted/30 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
+                      <AlertCircle className="w-8 h-8 sm:w-10 sm:h-10 text-muted-foreground" />
                     </div>
-                    <p className="text-muted-foreground text-lg">
+                    <p className="text-muted-foreground text-lg sm:text-xl font-heading">
                       No past appointments
                     </p>
                   </div>
                 ) : (
-                  <div className="space-y-4">
+                  <div className="space-y-4 sm:space-y-5">
                     {pastBookings.slice(0, 5).map((booking) => (
                       <div
                         key={booking.id}
-                        className="border border-border rounded-xl p-5 bg-muted/20 hover:shadow-md transition-all duration-200"
+                        className="border border-border/40 rounded-xl p-4 sm:p-6 bg-gradient-to-br from-muted/10 to-muted/5 hover:shadow-lg transition-all duration-300"
                       >
                         <div className="flex justify-between items-start">
-                          <div className="flex-1">
-                            <div className="flex items-center justify-between mb-2">
-                              <div>
-                                <h4 className="font-semibold text-card-foreground mb-1">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2 sm:mb-3 gap-2 sm:gap-3">
+                              <div className="min-w-0 flex-1">
+                                <h4 className="font-heading font-semibold text-base sm:text-lg text-card-foreground mb-1 truncate">
                                   {booking.service_name}
                                 </h4>
-                                <p className="text-sm text-muted-foreground">
+                                <p className="text-xs sm:text-sm text-muted-foreground">
                                   {booking.provider_name}
                                 </p>
                               </div>
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 flex-wrap">
                                 {booking.category &&
                                   getCategoryBadge(booking.category)}
                                 {getStatusBadge(booking.status)}
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                              <span className="flex items-center gap-1">
-                                <Calendar className="w-4 h-4" />
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-6 text-xs sm:text-sm text-muted-foreground">
+                              <span className="flex items-center gap-2">
+                                <Calendar className="w-3 h-3 sm:w-4 sm:h-4" />
                                 {new Date(booking.date).toLocaleDateString(
                                   "en-IN",
                                   {
@@ -650,12 +663,12 @@ export default function ProfilePage() {
                                   }
                                 )}
                               </span>
-                              <span className="font-semibold text-card-foreground">
+                              <span className="font-heading font-semibold text-sm sm:text-base text-card-foreground">
                                 ₹{booking.price.toLocaleString()}
                               </span>
                               {booking.rating && (
                                 <div className="flex items-center gap-1">
-                                  <Star className="w-4 h-4 text-amber-400 fill-current" />
+                                  <Star className="w-3 h-3 sm:w-4 sm:h-4 text-amber-400 fill-current" />
                                   <span className="font-medium">
                                     {booking.rating}
                                   </span>
@@ -676,14 +689,14 @@ export default function ProfilePage() {
 
       {/* Edit Profile Modal */}
       <Dialog open={isEditingProfile} onOpenChange={setIsEditingProfile}>
-        <DialogContent className="sm:max-w-[500px] bg-card border-border">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-card-foreground">
+        <DialogContent className="sm:max-w-[500px] bg-card/95 backdrop-blur-sm border-border shadow-2xl mx-4">
+          <DialogHeader className="pb-4 sm:pb-6">
+            <DialogTitle className="font-heading text-xl sm:text-2xl font-bold text-card-foreground">
               Edit Profile
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-5 mt-6">
-            <div className="space-y-2">
+          <div className="space-y-4 sm:space-y-6 mt-4 sm:mt-6">
+            <div className="space-y-2 sm:space-y-3">
               <Label
                 htmlFor="name"
                 className="text-sm font-medium text-card-foreground"
@@ -696,10 +709,10 @@ export default function ProfilePage() {
                 onChange={(e) =>
                   setEditForm({ ...editForm, name: e.target.value })
                 }
-                className="border-input focus:border-ring focus:ring-ring bg-background"
+                className="border-input focus:border-primary focus:ring-primary/20 bg-background/80 backdrop-blur-sm"
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2 sm:space-y-3">
               <Label
                 htmlFor="email"
                 className="text-sm font-medium text-card-foreground"
@@ -713,10 +726,10 @@ export default function ProfilePage() {
                 onChange={(e) =>
                   setEditForm({ ...editForm, email: e.target.value })
                 }
-                className="border-input focus:border-ring focus:ring-ring bg-background"
+                className="border-input focus:border-primary focus:ring-primary/20 bg-background/80 backdrop-blur-sm"
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2 sm:space-y-3">
               <Label
                 htmlFor="phone"
                 className="text-sm font-medium text-card-foreground"
@@ -729,10 +742,10 @@ export default function ProfilePage() {
                 onChange={(e) =>
                   setEditForm({ ...editForm, phone: e.target.value })
                 }
-                className="border-input focus:border-ring focus:ring-ring bg-background"
+                className="border-input focus:border-primary focus:ring-primary/20 bg-background/80 backdrop-blur-sm"
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2 sm:space-y-3">
               <Label
                 htmlFor="address"
                 className="text-sm font-medium text-card-foreground"
@@ -746,10 +759,10 @@ export default function ProfilePage() {
                   setEditForm({ ...editForm, address: e.target.value })
                 }
                 rows={3}
-                className="border-input focus:border-ring focus:ring-ring bg-background"
+                className="border-input focus:border-primary focus:ring-primary/20 bg-background/80 backdrop-blur-sm"
               />
             </div>
-            <div className="flex gap-3 pt-6">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-4 sm:pt-6">
               <Button
                 onClick={handleProfileSave}
                 className="bg-primary hover:bg-primary/90 text-primary-foreground flex-1"
@@ -759,7 +772,7 @@ export default function ProfilePage() {
               <Button
                 variant="outline"
                 onClick={() => setIsEditingProfile(false)}
-                className="flex-1 border-border hover:bg-muted"
+                className="flex-1 border-border hover:bg-muted/50"
               >
                 Cancel
               </Button>
@@ -770,27 +783,27 @@ export default function ProfilePage() {
 
       {/* Reschedule Modal */}
       <Dialog open={showRescheduleModal} onOpenChange={setShowRescheduleModal}>
-        <DialogContent className="sm:max-w-[450px] bg-card border-border">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-card-foreground">
+        <DialogContent className="sm:max-w-[500px] bg-card/95 backdrop-blur-sm border-border shadow-2xl mx-4">
+          <DialogHeader className="pb-4 sm:pb-6">
+            <DialogTitle className="font-heading text-xl sm:text-2xl font-bold text-card-foreground">
               Reschedule Appointment
             </DialogTitle>
           </DialogHeader>
           {selectedBooking && (
-            <div className="space-y-5 mt-6">
-              <div className="p-4 bg-accent/10 rounded-lg border border-accent/30">
-                <p className="font-semibold text-card-foreground">
+            <div className="space-y-4 sm:space-y-6 mt-4 sm:mt-6">
+              <div className="p-4 sm:p-6 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-xl border border-primary/30">
+                <p className="font-heading font-semibold text-base sm:text-lg text-card-foreground truncate">
                   {selectedBooking.service_name}
                 </p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-xs sm:text-sm text-muted-foreground">
                   {selectedBooking.provider_name}
                 </p>
-                <p className="text-sm text-accent-foreground font-medium mt-1">
+                <p className="text-sm sm:text-base text-primary font-bold mt-2">
                   ₹{selectedBooking.price.toLocaleString()}
                 </p>
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <div className="space-y-2 sm:space-y-3">
                   <Label
                     htmlFor="reschedule-date"
                     className="text-sm font-medium text-card-foreground"
@@ -806,7 +819,7 @@ export default function ProfilePage() {
                         date: e.target.value,
                       })
                     }
-                    className="w-full p-3 border border-input rounded-lg focus:border-ring focus:ring-ring bg-background text-foreground"
+                    className="w-full p-2 sm:p-3 border border-input rounded-lg focus:border-primary focus:ring-primary/20 bg-background/80 text-foreground backdrop-blur-sm text-sm"
                   >
                     <option value="">Select date</option>
                     {availableDates.map((date) => (
@@ -820,7 +833,7 @@ export default function ProfilePage() {
                     ))}
                   </select>
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-2 sm:space-y-3">
                   <Label
                     htmlFor="reschedule-time"
                     className="text-sm font-medium text-card-foreground"
@@ -836,7 +849,7 @@ export default function ProfilePage() {
                         time: e.target.value,
                       })
                     }
-                    className="w-full p-3 border border-input rounded-lg focus:border-ring focus:ring-ring bg-background text-foreground"
+                    className="w-full p-2 sm:p-3 border border-input rounded-lg focus:border-primary focus:ring-primary/20 bg-background/80 text-foreground backdrop-blur-sm text-sm"
                   >
                     <option value="">Select time</option>
                     {timeSlots.map((time) => (
@@ -847,21 +860,21 @@ export default function ProfilePage() {
                   </select>
                 </div>
               </div>
-              <div className="flex gap-3 pt-6">
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-4 sm:pt-6">
                 <Button
                   onClick={() =>
                     selectedBooking &&
                     handleRescheduleBooking(selectedBooking.id)
                   }
                   disabled={!rescheduleForm.date || !rescheduleForm.time}
-                  className="bg-accent hover:bg-accent/90 text-accent-foreground flex-1 disabled:opacity-50"
+                  className="bg-secondary hover:bg-secondary/90 text-secondary-foreground flex-1 disabled:opacity-50"
                 >
                   Confirm Reschedule
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => setShowRescheduleModal(false)}
-                  className="flex-1 border-border hover:bg-muted"
+                  className="flex-1 border-border hover:bg-muted/50"
                 >
                   Cancel
                 </Button>
@@ -873,39 +886,39 @@ export default function ProfilePage() {
 
       {/* Cancel Confirmation Dialog */}
       <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
-        <AlertDialogContent className="bg-card border-border">
+        <AlertDialogContent className="bg-card/95 backdrop-blur-sm border-border shadow-2xl mx-4 max-w-lg">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-xl font-bold text-card-foreground">
+            <AlertDialogTitle className="font-heading text-xl sm:text-2xl font-bold text-card-foreground">
               Cancel Appointment?
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-muted-foreground">
+            <AlertDialogDescription className="text-muted-foreground text-sm sm:text-base">
               Are you sure you want to cancel this appointment? This action
               cannot be undone.
               {selectedBooking && (
-                <div className="mt-4 p-4 bg-destructive/10 rounded-lg border border-destructive/30">
-                  <p className="font-semibold text-destructive">
+                <div className="mt-4 sm:mt-6 p-4 sm:p-6 bg-destructive/10 rounded-xl border border-destructive/30">
+                  <p className="font-heading font-semibold text-base sm:text-lg text-destructive truncate">
                     {selectedBooking.service_name}
                   </p>
-                  <p className="text-sm text-destructive/80">
+                  <p className="text-xs sm:text-sm text-destructive/80 mt-1">
                     {new Date(selectedBooking.date).toLocaleDateString("en-IN")}{" "}
                     at {selectedBooking.time}
                   </p>
-                  <p className="text-sm text-destructive font-medium">
+                  <p className="text-sm sm:text-base text-destructive font-bold mt-2">
                     ₹{selectedBooking.price.toLocaleString()}
                   </p>
                 </div>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="border-border hover:bg-muted">
+          <AlertDialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
+            <AlertDialogCancel className="border-border hover:bg-muted/50 w-full sm:w-auto">
               Keep Appointment
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={() =>
                 selectedBooking && handleCancelBooking(selectedBooking.id)
               }
-              className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+              className="bg-destructive hover:bg-destructive/90 text-destructive-foreground w-full sm:w-auto"
             >
               Yes, Cancel Appointment
             </AlertDialogAction>

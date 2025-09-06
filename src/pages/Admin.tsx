@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
+
 import type React from "react";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -30,7 +32,7 @@ import { toast } from "sonner";
 // shadcn/ui
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -98,14 +100,17 @@ import {
   Legend,
 } from "recharts";
 
-// Color system (exactly five):
-// - Primary: blue-600
-// - Neutrals: white, slate-900
-// - Accents: emerald-500 (positive), red-500 (destructive)
+// Color system (aligned with index.css):
+const COLORS = [
+  "oklch(0.55 0.18 320)",
+  "oklch(0.75 0.15 305)",
+  "oklch(0.65 0.12 310)",
+  "oklch(0.85 0.08 315)",
+  "oklch(0.3 0.03 320)",
+];
 
 // Types
 type CallStatus = "pending" | "reviewed" | "cleared" | "rejected";
-
 type OnboardingStatus = "pending" | "approved" | "rejected";
 
 type Onboarding = {
@@ -150,30 +155,30 @@ type CallRequest = {
   name: string;
   phone: string;
   email: string;
-  requestedAt: string; // ISO string or human readable
+  requestedAt: string;
   notes: string;
   status: CallStatus;
 };
 
-// Mock Data
+// Mock Data (updated for beauty salon context)
 const mockOnboardings: Onboarding[] = [
   {
     id: 1,
     name: "Aman Sharma",
-    businessName: "Sharma Services",
-    serviceCategory: "Plumbing",
+    businessName: "Sharma Salon",
+    serviceCategory: "Hair Styling",
     experience: "5 years",
     status: "pending",
     fullData: {
       vendorType: "business",
       fullName: "Aman Sharma",
-      businessName: "Sharma Services",
+      businessName: "Sharma Salon",
       phone: "9876543210",
-      email: "aman@example.com",
-      address: "123 Main St, Delhi",
+      email: "aman@salon.com",
+      address: "123 Beauty Lane, Delhi",
       panNumber: "ABCDE1234F",
       gstin: "07ABCDE1234F1Z5",
-      serviceCategory: "Plumbing",
+      serviceCategory: "Hair Styling",
       experience: "5 years",
       workingHours: "9 AM - 6 PM",
       serviceAreas: ["Delhi", "Noida"],
@@ -181,7 +186,7 @@ const mockOnboardings: Onboarding[] = [
       currency: "INR",
       priceMin: "500",
       unit: "hour",
-      pricingNotes: "Includes basic fittings",
+      pricingNotes: "Includes hair wash and styling",
       identityProof: { name: "id-proof.pdf" },
       addressProof: { name: "address-proof.pdf" },
       businessRegistration: { name: "reg.pdf" },
@@ -189,32 +194,32 @@ const mockOnboardings: Onboarding[] = [
       bankAccountNumber: "1234567890",
       bankIfsc: "HDFC0001234",
       bankName: "HDFC Bank",
-      portfolio: "https://example.com/portfolio",
+      portfolio: "https://sharmasalon.com/portfolio",
     },
   },
   {
     id: 2,
     name: "Priya Verma",
-    businessName: "Verma Interiors",
-    serviceCategory: "Interior Design",
+    businessName: "Verma Beauty Studio",
+    serviceCategory: "Makeup Artist",
     experience: "8 years",
     status: "approved",
     fullData: {
       vendorType: "business",
       fullName: "Priya Verma",
-      businessName: "Verma Interiors",
+      businessName: "Verma Beauty Studio",
       phone: "9876501234",
-      email: "priya@example.com",
+      email: "priya@beauty.com",
       address: "Bandra West, Mumbai",
       panNumber: "PQRSX1234L",
-      serviceCategory: "Interior Design",
+      serviceCategory: "Makeup Artist",
       experience: "8 years",
       workingHours: "10 AM - 7 PM",
       serviceAreas: ["Mumbai"],
       pricingModel: "fixed",
       currency: "INR",
-      priceMin: "100000",
-      unit: "project",
+      priceMin: "10000",
+      unit: "session",
       identityProof: { name: "id.pdf" },
       addressProof: { name: "address.pdf" },
       businessRegistration: { name: "gst.pdf" },
@@ -222,7 +227,7 @@ const mockOnboardings: Onboarding[] = [
       bankAccountNumber: "9988776655",
       bankIfsc: "ICIC0004321",
       bankName: "ICICI Bank",
-      portfolio: "https://example.com/vi",
+      portfolio: "https://vermabeauty.com",
     },
   },
 ];
@@ -232,51 +237,49 @@ const mockCallRequests: CallRequest[] = [
     id: 101,
     name: "Rohit Kumar",
     phone: "9998887777",
-    email: "rohit@example.com",
+    email: "rohit@client.com",
     requestedAt: "2025-08-09 14:30",
-    notes: "Wants callback after 5 PM",
+    notes: "Wants callback for bridal makeup inquiry",
     status: "pending",
   },
   {
     id: 102,
     name: "Neha Gupta",
     phone: "8887776666",
-    email: "neha@example.com",
+    email: "neha@client.com",
     requestedAt: "2025-08-08 12:00",
-    notes: "Asking for pricing details",
+    notes: "Asking for spa service pricing",
     status: "reviewed",
   },
   {
     id: 103,
     name: "Arjun Mehta",
     phone: "7776665555",
-    email: "arjun@example.com",
+    email: "arjun@client.com",
     requestedAt: "2025-08-07 10:45",
     notes: "",
     status: "pending",
   },
 ];
 
-// Chart data
+// Chart data (updated labels for beauty salon context)
 const kpiTrends = [
-  { day: "Mon", revenue: 120, users: 30, vendors: 10 },
-  { day: "Tue", revenue: 160, users: 45, vendors: 12 },
-  { day: "Wed", revenue: 140, users: 38, vendors: 11 },
-  { day: "Thu", revenue: 220, users: 60, vendors: 15 },
-  { day: "Fri", revenue: 200, users: 55, vendors: 14 },
-  { day: "Sat", revenue: 260, users: 70, vendors: 18 },
-  { day: "Sun", revenue: 180, users: 48, vendors: 12 },
+  { day: "Mon", revenue: 120, clients: 30, professionals: 10 },
+  { day: "Tue", revenue: 160, clients: 45, professionals: 12 },
+  { day: "Wed", revenue: 140, clients: 38, professionals: 11 },
+  { day: "Thu", revenue: 220, clients: 60, professionals: 15 },
+  { day: "Fri", revenue: 200, clients: 55, professionals: 14 },
+  { day: "Sat", revenue: 260, clients: 70, professionals: 18 },
+  { day: "Sun", revenue: 180, clients: 48, professionals: 12 },
 ];
 
 const categoryDistribution = [
-  { name: "Plumbing", value: 22 },
-  { name: "Electrical", value: 18 },
-  { name: "Cleaning", value: 14 },
-  { name: "Interior", value: 12 },
+  { name: "Hair Styling", value: 22 },
+  { name: "Makeup", value: 18 },
+  { name: "Spa Services", value: 14 },
+  { name: "Nail Services", value: 12 },
   { name: "Other", value: 34 },
 ];
-
-const COLORS = ["#2563eb", "#059669", "#ef4444", "#0ea5e9", "#334155"]; // within palette intent
 
 function Spinner({ className }: { className?: string }) {
   return (
@@ -289,12 +292,18 @@ function Spinner({ className }: { className?: string }) {
 
 function StatusBadge({ status }: { status: CallStatus | OnboardingStatus }) {
   if (status === "pending") {
-    return <Badge className="bg-blue-600">Pending</Badge>;
+    return (
+      <Badge className="bg-primary text-primary-foreground">Pending</Badge>
+    );
   }
   if (status === "approved" || status === "cleared" || status === "reviewed") {
-    return <Badge className="bg-emerald-500">OK</Badge>;
+    return <Badge className="bg-accent text-accent-foreground">OK</Badge>;
   }
-  return <Badge className="bg-red-500">Rejected</Badge>;
+  return (
+    <Badge className="bg-destructive text-destructive-foreground">
+      Rejected
+    </Badge>
+  );
 }
 
 function SectionHeader({
@@ -309,11 +318,13 @@ function SectionHeader({
   return (
     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
       <div>
-        <h2 className="text-slate-900 text-xl font-semibold text-pretty">
+        <h2 className="text-foreground text-xl font-semibold font-heading salon-title">
           {title}
         </h2>
         {description ? (
-          <p className="text-slate-900/70 text-sm">{description}</p>
+          <p className="text-muted-foreground text-sm font-sans">
+            {description}
+          </p>
         ) : null}
       </div>
       {actions}
@@ -321,7 +332,6 @@ function SectionHeader({
   );
 }
 
-// Onboarding Review Sheet (in-file component, safer null-guard)
 function OnboardingReviewSheet({
   open,
   setOpen,
@@ -339,89 +349,133 @@ function OnboardingReviewSheet({
 }) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetContent className="w-[560px] max-w-full p-0">
-        <SheetHeader className="px-6 py-4 border-b">
-          <SheetTitle className="text-slate-900">Onboarding Review</SheetTitle>
-          <SheetDescription className="text-slate-900/70">
-            Verify details and approve or reject the vendor.
+      <SheetContent className="w-[560px] max-w-full p-0 bg-card text-card-foreground">
+        <SheetHeader className="px-6 py-4 border-b border-border">
+          <SheetTitle className="text-foreground font-heading">
+            Onboarding Review
+          </SheetTitle>
+          <SheetDescription className="text-muted-foreground font-sans">
+            Verify details and approve or reject the beauty professional.
           </SheetDescription>
         </SheetHeader>
         <ScrollArea className="h-[calc(100vh-8rem)]">
           <div className="px-6 py-4 space-y-4">
             {!data ? (
-              <div className="text-slate-900/70">
+              <div className="text-muted-foreground font-sans">
                 Select a record to review.
               </div>
             ) : (
               <>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <Label className="text-slate-900">Vendor Type</Label>
-                    <p className="text-slate-900">{data.fullData.vendorType}</p>
+                    <Label className="text-foreground font-heading">
+                      Vendor Type
+                    </Label>
+                    <p className="text-foreground font-sans">
+                      {data.fullData.vendorType}
+                    </p>
                   </div>
                   <div>
-                    <Label className="text-slate-900">Full Name</Label>
-                    <p className="text-slate-900">{data.fullData.fullName}</p>
+                    <Label className="text-foreground font-heading">
+                      Full Name
+                    </Label>
+                    <p className="text-foreground font-sans">
+                      {data.fullData.fullName}
+                    </p>
                   </div>
                   <div>
-                    <Label className="text-slate-900">Business</Label>
-                    <p className="text-slate-900">
+                    <Label className="text-foreground font-heading">
+                      Business
+                    </Label>
+                    <p className="text-foreground font-sans">
                       {data.fullData.businessName}
                     </p>
                   </div>
                   <div>
-                    <Label className="text-slate-900">Category</Label>
-                    <p className="text-slate-900">
+                    <Label className="text-foreground font-heading">
+                      Category
+                    </Label>
+                    <p className="text-foreground font-sans">
                       {data.fullData.serviceCategory}
                     </p>
                   </div>
                   <div>
-                    <Label className="text-slate-900">Phone</Label>
-                    <p className="text-slate-900">{data.fullData.phone}</p>
+                    <Label className="text-foreground font-heading">
+                      Phone
+                    </Label>
+                    <p className="text-foreground font-sans">
+                      {data.fullData.phone}
+                    </p>
                   </div>
                   <div>
-                    <Label className="text-slate-900">Email</Label>
-                    <p className="text-slate-900">{data.fullData.email}</p>
+                    <Label className="text-foreground font-heading">
+                      Email
+                    </Label>
+                    <p className="text-foreground font-sans">
+                      {data.fullData.email}
+                    </p>
                   </div>
                   <div className="md:col-span-2">
-                    <Label className="text-slate-900">Address</Label>
-                    <p className="text-slate-900">{data.fullData.address}</p>
+                    <Label className="text-foreground font-heading">
+                      Address
+                    </Label>
+                    <p className="text-foreground font-sans">
+                      {data.fullData.address}
+                    </p>
                   </div>
                   <div>
-                    <Label className="text-slate-900">PAN</Label>
-                    <p className="text-slate-900">{data.fullData.panNumber}</p>
+                    <Label className="text-foreground font-heading">PAN</Label>
+                    <p className="text-foreground font-sans">
+                      {data.fullData.panNumber}
+                    </p>
                   </div>
                   {data.fullData.gstin ? (
                     <div>
-                      <Label className="text-slate-900">GSTIN</Label>
-                      <p className="text-slate-900">{data.fullData.gstin}</p>
+                      <Label className="text-foreground font-heading">
+                        GSTIN
+                      </Label>
+                      <p className="text-foreground font-sans">
+                        {data.fullData.gstin}
+                      </p>
                     </div>
                   ) : null}
                   <div>
-                    <Label className="text-slate-900">Experience</Label>
-                    <p className="text-slate-900">{data.fullData.experience}</p>
+                    <Label className="text-foreground font-heading">
+                      Experience
+                    </Label>
+                    <p className="text-foreground font-sans">
+                      {data.fullData.experience}
+                    </p>
                   </div>
                   <div>
-                    <Label className="text-slate-900">Working Hours</Label>
-                    <p className="text-slate-900">
+                    <Label className="text-foreground font-heading">
+                      Working Hours
+                    </Label>
+                    <p className="text-foreground font-sans">
                       {data.fullData.workingHours}
                     </p>
                   </div>
                   <div>
-                    <Label className="text-slate-900">Service Areas</Label>
-                    <p className="text-slate-900">
+                    <Label className="text-foreground font-heading">
+                      Service Areas
+                    </Label>
+                    <p className="text-foreground font-sans">
                       {data.fullData.serviceAreas.join(", ")}
                     </p>
                   </div>
                   <div>
-                    <Label className="text-slate-900">Pricing Model</Label>
-                    <p className="text-slate-900">
+                    <Label className="text-foreground font-heading">
+                      Pricing Model
+                    </Label>
+                    <p className="text-foreground font-sans">
                       {data.fullData.pricingModel} ({data.fullData.currency})
                     </p>
                   </div>
                   <div>
-                    <Label className="text-slate-900">Price</Label>
-                    <p className="text-slate-900">
+                    <Label className="text-foreground font-heading">
+                      Price
+                    </Label>
+                    <p className="text-foreground font-sans">
                       ₹{data.fullData.priceMin}
                       {data.fullData.priceMax
                         ? ` - ₹${data.fullData.priceMax}`
@@ -431,15 +485,17 @@ function OnboardingReviewSheet({
                   </div>
                   {data.fullData.pricingNotes ? (
                     <div className="md:col-span-2">
-                      <Label className="text-slate-900">Pricing Notes</Label>
-                      <p className="text-slate-900">
+                      <Label className="text-foreground font-heading">
+                        Pricing Notes
+                      </Label>
+                      <p className="text-foreground font-sans">
                         {data.fullData.pricingNotes}
                       </p>
                     </div>
                   ) : null}
                   <div className="md:col-span-2">
-                    <Label className="text-slate-900">Bank</Label>
-                    <p className="text-slate-900">
+                    <Label className="text-foreground font-heading">Bank</Label>
+                    <p className="text-foreground font-sans">
                       {data.fullData.bankName} — A/C{" "}
                       {data.fullData.bankAccountNumber} — IFSC{" "}
                       {data.fullData.bankIfsc}
@@ -447,22 +503,23 @@ function OnboardingReviewSheet({
                   </div>
                   {data.fullData.portfolio ? (
                     <div className="md:col-span-2">
-                      <Label className="text-slate-900">Portfolio</Label>
+                      <Label className="text-foreground font-heading">
+                        Portfolio
+                      </Label>
                       <a
                         href={data.fullData.portfolio}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-blue-600 underline"
+                        className="text-primary underline font-sans"
                       >
                         {data.fullData.portfolio}
                       </a>
                     </div>
                   ) : null}
                 </div>
-
                 <div className="flex gap-2 pt-2">
                   <Button
-                    className="bg-emerald-500 hover:bg-emerald-500/90"
+                    className="bg-accent text-accent-foreground hover:bg-accent/90 beauty-glow animate-gradient"
                     disabled={loading}
                     onClick={() => onApprove(data.id)}
                     aria-disabled={loading}
@@ -476,7 +533,7 @@ function OnboardingReviewSheet({
                   </Button>
                   <Button
                     variant="destructive"
-                    className="bg-red-500 hover:bg-red-500/90"
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90 beauty-glow"
                     disabled={loading}
                     onClick={() => onReject(data.id)}
                     aria-disabled={loading}
@@ -499,7 +556,6 @@ function OnboardingReviewSheet({
 }
 
 export default function Page() {
-  // Nav state
   const [active, setActive] = useState<
     | "dashboard"
     | "analytics"
@@ -509,33 +565,26 @@ export default function Page() {
     | "calls"
     | "audit"
   >("dashboard");
-
-  // Sidebar Sheet (mobile)
   const [navOpen, setNavOpen] = useState(false);
-
-  // Data
   const [onboardings, setOnboardings] = useState<Onboarding[]>(mockOnboardings);
   const [callRequests, setCallRequests] =
     useState<CallRequest[]>(mockCallRequests);
-
-  // Loading flags
   const [isLoading, setIsLoading] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [reviewLoading, setReviewLoading] = useState(false);
-
-  const simulateLoad = async (cb: () => void, ms = 600) => {
-    setIsLoading(true);
-    await new Promise((res) => setTimeout(res, ms));
-    try {
-      cb();
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Sticky note
   const [noteOpen, setNoteOpen] = useState(false);
   const [note, setNote] = useState("");
+  const [savingNote, setSavingNote] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [callFilter, setCallFilter] = useState<"all" | CallStatus>("all");
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [selectedCall, setSelectedCall] = useState<CallRequest | null>(null);
+  const [notesDraft, setNotesDraft] = useState("");
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewItem, setReviewItem] = useState<Onboarding | null>(null);
+
   useEffect(() => {
     try {
       const saved =
@@ -547,7 +596,28 @@ export default function Page() {
       // ignore storage errors
     }
   }, []);
-  const [savingNote, setSavingNote] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((s) => !s);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const simulateLoad = async (cb: () => void, ms = 600) => {
+    setIsLoading(true);
+    await new Promise((res) => setTimeout(res, ms));
+    try {
+      cb();
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const saveNote = async () => {
     setSavingNote(true);
     await new Promise((res) => setTimeout(res, 400));
@@ -562,43 +632,21 @@ export default function Page() {
     }
   };
 
-  // Command palette
-  const [cmdOpen, setCmdOpen] = useState(false);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setCmdOpen((s) => !s);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
   const go = (tab: typeof active) => {
     setActive(tab);
     setCmdOpen(false);
     setNavOpen(false);
   };
 
-  // Filters/search
-  const [searchTerm, setSearchTerm] = useState("");
-  const [callFilter, setCallFilter] = useState<"all" | CallStatus>("all");
-
-  // Selection for bulk actions (calls)
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const toggleRow = (id: number, checked: boolean | string) => {
     setSelectedIds((prev) =>
       checked ? [...new Set([...prev, id])] : prev.filter((x) => x !== id)
     );
   };
+
   const toggleAll = (checked: boolean | string, rows: CallRequest[]) => {
     setSelectedIds(checked ? rows.map((r) => r.id) : []);
   };
-
-  // Notes for selected call
-  const [notesOpen, setNotesOpen] = useState(false);
-  const [selectedCall, setSelectedCall] = useState<CallRequest | null>(null);
-  const [notesDraft, setNotesDraft] = useState("");
 
   const filteredCalls = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
@@ -662,13 +710,11 @@ export default function Page() {
     }, 400);
   };
 
-  // Onboarding review
-  const [reviewOpen, setReviewOpen] = useState(false);
-  const [reviewItem, setReviewItem] = useState<Onboarding | null>(null);
   const startReview = (o: Onboarding) => {
     setReviewItem(o);
     setReviewOpen(true);
   };
+
   const approveOnboarding = async (id: number) => {
     setReviewLoading(true);
     await new Promise((r) => setTimeout(r, 600));
@@ -679,6 +725,7 @@ export default function Page() {
     toast.success("Onboarding approved.");
     setReviewOpen(false);
   };
+
   const rejectOnboarding = async (id: number) => {
     setReviewLoading(true);
     await new Promise((r) => setTimeout(r, 600));
@@ -690,7 +737,6 @@ export default function Page() {
     setReviewOpen(false);
   };
 
-  // Export
   const exportKpis = async () => {
     setIsExporting(true);
     await new Promise((r) => setTimeout(r, 700));
@@ -698,50 +744,46 @@ export default function Page() {
     toast.success("KPI export started (CSV).");
   };
 
-  // Derived metrics for dashboard cards
   const totalRevenue = useMemo(
     () => kpiTrends.reduce((a, b) => a + b.revenue, 0),
     []
   );
-  const newUsers = useMemo(
-    () => kpiTrends.reduce((a, b) => a + b.users, 0),
+  const newClients = useMemo(
+    () => kpiTrends.reduce((a, b) => a + b.clients, 0),
     []
   );
-  const newVendors = useMemo(
-    () => kpiTrends.reduce((a, b) => a + b.vendors, 0),
+  const newProfessionals = useMemo(
+    () => kpiTrends.reduce((a, b) => a + b.professionals, 0),
     []
   );
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      {/* Topbar */}
-      <header className="sticky top-0 z-30 bg-white border-b">
+    <div className="min-h-screen salon-gradient-bg text-foreground">
+      <header className="sticky top-0 z-30 bg-card border-b border-border">
         <div className="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
               size="icon"
-              className="md:hidden bg-transparent"
+              className="md:hidden bg-transparent border-primary text-primary hover:bg-primary/10"
               onClick={() => setNavOpen(true)}
               aria-label="Open navigation"
             >
               <Menu className="h-5 w-5" />
             </Button>
             <div className="flex items-center gap-2">
-              <BadgeCheck
-                className="h-5 w-5 text-blue-600"
-                aria-hidden="true"
-              />
-              <span className="font-semibold">Admin Console</span>
+              <BadgeCheck className="h-5 w-5 text-primary" aria-hidden="true" />
+              <span className="font-semibold font-heading salon-title">
+                Beauty Admin Console
+              </span>
             </div>
           </div>
-
           <div className="hidden md:flex items-center gap-2">
             <div className="relative">
-              <Search className="h-4 w-4 absolute left-2 top-1/2 -translate-y-1/2 text-slate-900/50" />
+              <Search className="h-4 w-4 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Search…"
-                className="pl-8 w-64"
+                className="pl-8 w-64 bg-input text-foreground"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 aria-label="Search"
@@ -749,14 +791,14 @@ export default function Page() {
             </div>
             <Button
               variant="outline"
-              className="border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white bg-transparent"
+              className="border-primary text-primary hover:bg-primary/10 bg-transparent"
               onClick={() => setNoteOpen(true)}
             >
               <StickyNote className="h-4 w-4 mr-2" />
               Note
             </Button>
             <Button
-              className="bg-blue-600 hover:bg-blue-600/90"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 beauty-glow animate-gradient"
               onClick={exportKpis}
               disabled={isExporting}
               aria-disabled={isExporting}
@@ -770,33 +812,45 @@ export default function Page() {
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="gap-2">
+                <Button variant="ghost" className="gap-2 text-foreground">
                   <Settings className="h-4 w-4" />
                   Settings
                   <ChevronDown className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Preferences</DropdownMenuLabel>
+              <DropdownMenuContent
+                align="end"
+                className="bg-card text-card-foreground"
+              >
+                <DropdownMenuLabel className="font-heading">
+                  Preferences
+                </DropdownMenuLabel>
                 <DropdownMenuItem
                   onClick={() => toast.message("Profile opened")}
+                  className="font-sans"
                 >
                   Profile
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => toast.message("Notifications opened")}
+                  className="font-sans"
                 >
                   Notifications
                 </DropdownMenuItem>
-                <DropdownMenuSeparator />
+                <DropdownMenuSeparator className="bg-border" />
                 <DropdownMenuItem
                   onClick={() => toast.message("Dark mode is not enabled here")}
+                  className="font-sans"
                 >
                   Toggle Theme
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button variant="ghost" onClick={() => toast.message("Logged out")}>
+            <Button
+              variant="ghost"
+              onClick={() => toast.message("Logged out")}
+              className="text-foreground"
+            >
               <LogOut className="h-4 w-4 mr-2" />
               Logout
             </Button>
@@ -804,12 +858,16 @@ export default function Page() {
         </div>
       </header>
 
-      {/* Sidebar (mobile) */}
       <Sheet open={navOpen} onOpenChange={setNavOpen}>
-        <SheetContent side="left" className="w-[300px] sm:w-[360px]">
+        <SheetContent
+          side="left"
+          className="w-[300px] sm:w-[360px] bg-card text-card-foreground"
+        >
           <SheetHeader>
-            <SheetTitle className="text-slate-900">Navigation</SheetTitle>
-            <SheetDescription className="text-slate-900/70">
+            <SheetTitle className="text-foreground font-heading">
+              Navigation
+            </SheetTitle>
+            <SheetDescription className="text-muted-foreground font-sans">
               Quick access to sections
             </SheetDescription>
           </SheetHeader>
@@ -817,8 +875,8 @@ export default function Page() {
             {[
               { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
               { id: "analytics", label: "Analytics", icon: BarChart2 },
-              { id: "users", label: "Users", icon: UsersIcon },
-              { id: "vendors", label: "Vendors", icon: Building2 },
+              { id: "users", label: "Clients", icon: UsersIcon },
+              { id: "vendors", label: "Professionals", icon: Building2 },
               { id: "onboarding", label: "Onboarding", icon: FileText },
               { id: "calls", label: "Calls", icon: Phone },
               { id: "audit", label: "Audit", icon: BadgeCheck },
@@ -827,8 +885,8 @@ export default function Page() {
               return (
                 <Button
                   key={item.id}
-                  variant={active === (item.id as any) ? "secondary" : "ghost"}
-                  className="justify-start"
+                  variant={active === item.id ? "secondary" : "ghost"}
+                  className="justify-start bg-secondary text-secondary-foreground hover:bg-secondary/80"
                   onClick={() => go(item.id as any)}
                 >
                   <Icon className="h-4 w-4 mr-2" />
@@ -840,27 +898,39 @@ export default function Page() {
         </SheetContent>
       </Sheet>
 
-      {/* Main */}
       <main className="mx-auto max-w-6xl px-4 py-6">
         <Tabs value={active} onValueChange={(v) => setActive(v as any)}>
-          <TabsList className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2 w-full">
-            <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
-            <TabsTrigger value="analytics">Analytics</TabsTrigger>
-            <TabsTrigger value="users">Users</TabsTrigger>
-            <TabsTrigger value="vendors">Vendors</TabsTrigger>
-            <TabsTrigger value="onboarding">Onboarding</TabsTrigger>
-            <TabsTrigger value="calls">Calls</TabsTrigger>
-            <TabsTrigger value="audit">Audit</TabsTrigger>
+          <TabsList className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2 w-full bg-muted text-muted-foreground">
+            <TabsTrigger value="dashboard" className="font-sans">
+              Dashboard
+            </TabsTrigger>
+            <TabsTrigger value="analytics" className="font-sans">
+              Analytics
+            </TabsTrigger>
+            <TabsTrigger value="users" className="font-sans">
+              Clients
+            </TabsTrigger>
+            <TabsTrigger value="vendors" className="font-sans">
+              Professionals
+            </TabsTrigger>
+            <TabsTrigger value="onboarding" className="font-sans">
+              Onboarding
+            </TabsTrigger>
+            <TabsTrigger value="calls" className="font-sans">
+              Calls
+            </TabsTrigger>
+            <TabsTrigger value="audit" className="font-sans">
+              Audit
+            </TabsTrigger>
           </TabsList>
 
-          {/* Dashboard */}
           <TabsContent value="dashboard" className="space-y-6 mt-6">
             <SectionHeader
               title="Overview"
               description="Key metrics for this week"
               actions={
                 <Button
-                  className="bg-blue-600 hover:bg-blue-600/90"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 beauty-glow animate-gradient"
                   onClick={() => toast.message("Regenerated KPIs")}
                   disabled={isLoading}
                   aria-disabled={isLoading}
@@ -874,115 +944,133 @@ export default function Page() {
                 </Button>
               }
             />
-
-            {/* KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              <Card>
+              <Card className="bg-card text-card-foreground beauty-glow">
                 <CardHeader>
-                  <CardTitle className="text-sm text-slate-900/70">
+                  <CardTitle className="text-sm text-muted-foreground font-heading">
                     Revenue (wk)
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="flex items-end justify-between">
                   <div>
-                    <div className="text-2xl font-semibold text-slate-900">
+                    <div className="text-2xl font-semibold text-foreground font-sans">
                       ₹{totalRevenue}k
                     </div>
-                    <div className="text-xs text-emerald-500 mt-1">
+                    <div className="text-xs text-accent mt-1 font-sans">
                       +12% WoW
                     </div>
                   </div>
-                  <Badge className="bg-blue-600">Active</Badge>
+                  <Badge className="bg-primary text-primary-foreground">
+                    Active
+                  </Badge>
                 </CardContent>
               </Card>
-              <Card>
+              <Card className="bg-card text-card-foreground beauty-glow">
                 <CardHeader>
-                  <CardTitle className="text-sm text-slate-900/70">
-                    New Users
+                  <CardTitle className="text-sm text-muted-foreground font-heading">
+                    New Clients
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="flex items-end justify-between">
                   <div>
-                    <div className="text-2xl font-semibold text-slate-900">
-                      {newUsers}
+                    <div className="text-2xl font-semibold text-foreground font-sans">
+                      {newClients}
                     </div>
-                    <div className="text-xs text-emerald-500 mt-1">+8% WoW</div>
+                    <div className="text-xs text-accent mt-1 font-sans">
+                      +8% WoW
+                    </div>
                   </div>
                   <UsersIcon
-                    className="h-6 w-6 text-blue-600"
+                    className="h-6 w-6 text-primary"
                     aria-hidden="true"
                   />
                 </CardContent>
               </Card>
-              <Card>
+              <Card className="bg-card text-card-foreground beauty-glow">
                 <CardHeader>
-                  <CardTitle className="text-sm text-slate-900/70">
-                    New Vendors
+                  <CardTitle className="text-sm text-muted-foreground font-heading">
+                    New Professionals
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="flex items-end justify-between">
                   <div>
-                    <div className="text-2xl font-semibold text-slate-900">
-                      {newVendors}
+                    <div className="text-2xl font-semibold text-foreground font-sans">
+                      {newProfessionals}
                     </div>
-                    <div className="text-xs text-emerald-500 mt-1">+5% WoW</div>
+                    <div className="text-xs text-accent mt-1 font-sans">
+                      +5% WoW
+                    </div>
                   </div>
                   <Building2
-                    className="h-6 w-6 text-blue-600"
+                    className="h-6 w-6 text-primary"
                     aria-hidden="true"
                   />
                 </CardContent>
               </Card>
             </div>
-
-            {/* Charts Row */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Card>
+              <Card className="bg-card text-card-foreground beauty-glow">
                 <CardHeader>
-                  <CardTitle className="text-sm">Revenue Trend</CardTitle>
+                  <CardTitle className="text-sm font-heading">
+                    Revenue Trend
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="h-[260px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={kpiTrends}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="day" />
-                      <YAxis />
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="oklch(0.9 0.01 315)"
+                      />
+                      <XAxis dataKey="day" stroke="oklch(0.3 0.03 320)" />
+                      <YAxis stroke="oklch(0.3 0.03 320)" />
                       <Tooltip />
                       <Area
                         type="monotone"
                         dataKey="revenue"
-                        stroke="#2563eb"
-                        fill="#93c5fd"
+                        stroke="oklch(0.55 0.18 320)"
+                        fill="oklch(0.75 0.15 305)"
                       />
                     </AreaChart>
                   </ResponsiveContainer>
                 </CardContent>
               </Card>
-              <Card>
+              <Card className="bg-card text-card-foreground beauty-glow">
                 <CardHeader>
-                  <CardTitle className="text-sm">Users vs Vendors</CardTitle>
+                  <CardTitle className="text-sm font-heading">
+                    Clients vs Professionals
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="h-[260px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={kpiTrends}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="day" />
-                      <YAxis />
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="oklch(0.9 0.01 315)"
+                      />
+                      <XAxis dataKey="day" stroke="oklch(0.3 0.03 320)" />
+                      <YAxis stroke="oklch(0.3 0.03 320)" />
                       <Tooltip />
                       <Legend />
-                      <Bar dataKey="users" fill="#2563eb" name="Users" />
-                      <Bar dataKey="vendors" fill="#059669" name="Vendors" />
+                      <Bar
+                        dataKey="clients"
+                        fill="oklch(0.55 0.18 320)"
+                        name="Clients"
+                      />
+                      <Bar
+                        dataKey="professionals"
+                        fill="oklch(0.75 0.15 305)"
+                        name="Professionals"
+                      />
                     </BarChart>
                   </ResponsiveContainer>
                 </CardContent>
               </Card>
             </div>
-
-            {/* Extra Chart to look professional */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Card>
+              <Card className="bg-card text-card-foreground beauty-glow">
                 <CardHeader>
-                  <CardTitle className="text-sm">
+                  <CardTitle className="text-sm font-heading">
                     Category Distribution
                   </CardTitle>
                 </CardHeader>
@@ -996,9 +1084,9 @@ export default function Page() {
                         innerRadius={50}
                         outerRadius={90}
                         paddingAngle={4}
-                        stroke="#fff"
+                        stroke="oklch(0.99 0.008 320)"
                       >
-                        {categoryDistribution.map((_, index) => (
+                        {categoryDistribution.map((_entry, index) => (
                           <Cell
                             key={`cell-${index}`}
                             fill={COLORS[index % COLORS.length]}
@@ -1011,21 +1099,26 @@ export default function Page() {
                   </ResponsiveContainer>
                 </CardContent>
               </Card>
-              <Card>
+              <Card className="bg-card text-card-foreground beauty-glow">
                 <CardHeader>
-                  <CardTitle className="text-sm">Users Growth Trend</CardTitle>
+                  <CardTitle className="text-sm font-heading">
+                    Clients Growth Trend
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="h-[260px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={kpiTrends}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="day" />
-                      <YAxis />
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="oklch(0.9 0.01 315)"
+                      />
+                      <XAxis dataKey="day" stroke="oklch(0.3 0.03 320)" />
+                      <YAxis stroke="oklch(0.3 0.03 320)" />
                       <Tooltip />
                       <Line
                         type="monotone"
-                        dataKey="users"
-                        stroke="#2563eb"
+                        dataKey="clients"
+                        stroke="oklch(0.55 0.18 320)"
                         strokeWidth={2}
                       />
                     </LineChart>
@@ -1035,15 +1128,14 @@ export default function Page() {
             </div>
           </TabsContent>
 
-          {/* Analytics */}
           <TabsContent value="analytics" className="space-y-6 mt-6">
             <SectionHeader
               title="Analytics"
-              description="Deep dive into performance"
+              description="Deep dive into beauty salon performance"
               actions={
                 <Button
                   variant="outline"
-                  className="border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white bg-transparent"
+                  className="border-primary text-primary hover:bg-primary/10 bg-transparent"
                   onClick={() => toast.message("Filters coming soon")}
                 >
                   <Filter className="h-4 w-4 mr-2" />
@@ -1052,32 +1144,39 @@ export default function Page() {
               }
             />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Card>
+              <Card className="bg-card text-card-foreground beauty-glow">
                 <CardHeader>
-                  <CardTitle className="text-sm">Revenue & Users</CardTitle>
+                  <CardTitle className="text-sm font-heading">
+                    Revenue & Clients
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="h-[280px]">
                   <ResponsiveContainer width="100%" height="100%">
-                    <ComposedRevenueUsers />
+                    <ComposedRevenueClients />
                   </ResponsiveContainer>
                 </CardContent>
               </Card>
-              <Card>
+              <Card className="bg-card text-card-foreground beauty-glow">
                 <CardHeader>
-                  <CardTitle className="text-sm">Vendors Area</CardTitle>
+                  <CardTitle className="text-sm font-heading">
+                    Professionals Trend
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="h-[280px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={kpiTrends}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="day" />
-                      <YAxis />
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="oklch(0.9 0.01 315)"
+                      />
+                      <XAxis dataKey="day" stroke="oklch(0.3 0.03 320)" />
+                      <YAxis stroke="oklch(0.3 0.03 320)" />
                       <Tooltip />
                       <Area
                         type="monotone"
-                        dataKey="vendors"
-                        stroke="#059669"
-                        fill="#a7f3d0"
+                        dataKey="professionals"
+                        stroke="oklch(0.75 0.15 305)"
+                        fill="oklch(0.85 0.08 315)"
                       />
                     </AreaChart>
                   </ResponsiveContainer>
@@ -1086,44 +1185,47 @@ export default function Page() {
             </div>
           </TabsContent>
 
-          {/* Users */}
           <TabsContent value="users" className="space-y-6 mt-6">
-            <SectionHeader title="Users" description="Manage user accounts" />
-            <Card>
-              <CardContent className="py-10 text-center text-slate-900/70">
-                Users management coming soon.
+            <SectionHeader
+              title="Clients"
+              description="Manage client accounts"
+            />
+            <Card className="bg-card text-card-foreground beauty-glow">
+              <CardContent className="py-10 text-center text-muted-foreground font-sans">
+                Client management coming soon.
               </CardContent>
             </Card>
           </TabsContent>
 
-          {/* Vendors */}
           <TabsContent value="vendors" className="space-y-6 mt-6">
             <SectionHeader
-              title="Vendors"
-              description="Manage vendor profiles"
+              title="Professionals"
+              description="Manage beauty professional profiles"
             />
-            <Card>
-              <CardContent className="py-10 text-center text-slate-900/70">
-                Vendors management coming soon.
+            <Card className="bg-card text-card-foreground beauty-glow">
+              <CardContent className="py-10 text-center text-muted-foreground font-sans">
+                Professional management coming soon.
               </CardContent>
             </Card>
           </TabsContent>
 
-          {/* Onboarding */}
           <TabsContent value="onboarding" className="space-y-6 mt-6">
             <SectionHeader
               title="Onboarding"
-              description="Review and verify vendor applications"
+              description="Review and verify beauty professional applications"
             />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {onboardings.map((o) => (
-                <Card key={o.id}>
+                <Card
+                  key={o.id}
+                  className="bg-card text-card-foreground beauty-glow"
+                >
                   <CardHeader className="flex-row items-center justify-between">
                     <div>
-                      <CardTitle className="text-base">
+                      <CardTitle className="text-base font-heading">
                         {o.businessName}
                       </CardTitle>
-                      <div className="text-sm text-slate-900/70">
+                      <div className="text-sm text-muted-foreground font-sans">
                         {o.name} • {o.serviceCategory} • {o.experience}
                       </div>
                     </div>
@@ -1132,7 +1234,7 @@ export default function Page() {
                   <CardContent className="flex items-center justify-between gap-2">
                     <Button
                       variant="outline"
-                      className="border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white bg-transparent"
+                      className="border-primary text-primary hover:bg-primary/10 bg-transparent"
                       onClick={() => startReview(o)}
                     >
                       <NotebookPen className="h-4 w-4 mr-2" />
@@ -1140,7 +1242,7 @@ export default function Page() {
                     </Button>
                     <div className="flex gap-2">
                       <Button
-                        className="bg-emerald-500 hover:bg-emerald-500/90"
+                        className="bg-accent text-accent-foreground hover:bg-accent/90 beauty-glow animate-gradient"
                         disabled={isLoading}
                         onClick={() =>
                           simulateLoad(() => approveOnboarding(o.id))
@@ -1156,7 +1258,7 @@ export default function Page() {
                       </Button>
                       <Button
                         variant="destructive"
-                        className="bg-red-500 hover:bg-red-500/90"
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90 beauty-glow"
                         disabled={isLoading}
                         onClick={() =>
                           simulateLoad(() => rejectOnboarding(o.id))
@@ -1177,7 +1279,6 @@ export default function Page() {
             </div>
           </TabsContent>
 
-          {/* Calls */}
           <TabsContent value="calls" className="space-y-6 mt-6">
             <SectionHeader
               title="Call Requests"
@@ -1186,7 +1287,7 @@ export default function Page() {
                 <div className="flex items-center gap-2">
                   <Button
                     variant="outline"
-                    className="border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white bg-transparent"
+                    className="border-accent text-accent-foreground hover:bg-accent/10 bg-transparent"
                     disabled={isLoading || selectedIds.length === 0}
                     onClick={bulkClear}
                     aria-disabled={isLoading || selectedIds.length === 0}
@@ -1200,7 +1301,7 @@ export default function Page() {
                   </Button>
                   <Button
                     variant="destructive"
-                    className="bg-red-500 hover:bg-red-500/90"
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90 beauty-glow"
                     disabled={isLoading || selectedIds.length === 0}
                     onClick={bulkReject}
                     aria-disabled={isLoading || selectedIds.length === 0}
@@ -1215,16 +1316,15 @@ export default function Page() {
                 </div>
               }
             />
-
-            <Card>
+            <Card className="bg-card text-card-foreground beauty-glow">
               <CardContent className="pt-6">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
                   <div className="flex items-center gap-2">
                     <div className="relative">
-                      <Search className="h-4 w-4 absolute left-2 top-1/2 -translate-y-1/2 text-slate-900/50" />
+                      <Search className="h-4 w-4 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
                       <Input
                         placeholder="Search by name, email or phone"
-                        className="pl-8 w-[260px]"
+                        className="pl-8 w-[260px] bg-input text-foreground"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         aria-label="Search calls"
@@ -1234,48 +1334,57 @@ export default function Page() {
                       <DropdownMenuTrigger asChild>
                         <Button
                           variant="outline"
-                          className="gap-2 bg-transparent"
+                          className="gap-2 bg-transparent border-primary text-primary hover:bg-primary/10"
                         >
                           <Filter className="h-4 w-4" />
                           {callFilter === "all" ? "All" : callFilter}
                           <ChevronDown className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="start">
-                        <DropdownMenuItem onClick={() => setCallFilter("all")}>
+                      <DropdownMenuContent
+                        align="start"
+                        className="bg-card text-card-foreground"
+                      >
+                        <DropdownMenuItem
+                          onClick={() => setCallFilter("all")}
+                          className="font-sans"
+                        >
                           All
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => setCallFilter("pending")}
+                          className="font-sans"
                         >
                           Pending
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => setCallFilter("reviewed")}
+                          className="font-sans"
                         >
                           Reviewed
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => setCallFilter("cleared")}
+                          className="font-sans"
                         >
                           Cleared
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => setCallFilter("rejected")}
+                          className="font-sans"
                         >
                           Rejected
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
-                  <div className="text-sm text-slate-900/70">
+                  <div className="text-sm text-muted-foreground font-sans">
                     {selectedIds.length} selected • {filteredCalls.length} shown
                   </div>
                 </div>
-
-                <ScrollArea className="max-h-[480px] rounded border">
+                <ScrollArea className="max-h-[480px] rounded border border-border">
                   <Table>
-                    <TableHeader className="sticky top-0 bg-white">
+                    <TableHeader className="sticky top-0 bg-card">
                       <TableRow>
                         <TableHead className="w-12">
                           <Checkbox
@@ -1286,11 +1395,13 @@ export default function Page() {
                             aria-label="Select all visible"
                           />
                         </TableHead>
-                        <TableHead>Name</TableHead>
-                        <TableHead>Phone</TableHead>
-                        <TableHead>Email</TableHead>
-                        <TableHead>Requested</TableHead>
-                        <TableHead>Status</TableHead>
+                        <TableHead className="font-heading">Name</TableHead>
+                        <TableHead className="font-heading">Phone</TableHead>
+                        <TableHead className="font-heading">Email</TableHead>
+                        <TableHead className="font-heading">
+                          Requested
+                        </TableHead>
+                        <TableHead className="font-heading">Status</TableHead>
                         <TableHead className="w-20" />
                       </TableRow>
                     </TableHeader>
@@ -1311,12 +1422,16 @@ export default function Page() {
                                 aria-label={`Select request ${r.id}`}
                               />
                             </TableCell>
-                            <TableCell className="font-medium">
+                            <TableCell className="font-medium font-sans">
                               {r.name}
                             </TableCell>
-                            <TableCell>{r.phone}</TableCell>
-                            <TableCell>{r.email}</TableCell>
-                            <TableCell className="whitespace-nowrap">
+                            <TableCell className="font-sans">
+                              {r.phone}
+                            </TableCell>
+                            <TableCell className="font-sans">
+                              {r.email}
+                            </TableCell>
+                            <TableCell className="whitespace-nowrap font-sans">
                               {r.requestedAt}
                             </TableCell>
                             <TableCell>
@@ -1333,14 +1448,18 @@ export default function Page() {
                                     <MoreHorizontal className="h-4 w-4" />
                                   </Button>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
+                                <DropdownMenuContent
+                                  align="end"
+                                  className="bg-card text-card-foreground"
+                                >
                                   <DropdownMenuItem
                                     onClick={() => openCallNotes(r)}
+                                    className="font-sans"
                                   >
                                     <NotebookPen className="h-4 w-4 mr-2" />
                                     Notes
                                   </DropdownMenuItem>
-                                  <DropdownMenuSeparator />
+                                  <DropdownMenuSeparator className="bg-border" />
                                   <DropdownMenuItem
                                     onClick={() =>
                                       simulateLoad(() =>
@@ -1353,6 +1472,7 @@ export default function Page() {
                                         )
                                       )
                                     }
+                                    className="font-sans"
                                   >
                                     <CheckCircle2 className="h-4 w-4 mr-2" />
                                     Mark Cleared
@@ -1369,6 +1489,7 @@ export default function Page() {
                                         )
                                       )
                                     }
+                                    className="font-sans"
                                   >
                                     <XCircle className="h-4 w-4 mr-2" />
                                     Reject
@@ -1383,7 +1504,7 @@ export default function Page() {
                         <TableRow>
                           <TableCell
                             colSpan={7}
-                            className="text-center text-slate-900/70"
+                            className="text-center text-muted-foreground font-sans"
                           >
                             No results found.
                           </TableCell>
@@ -1396,39 +1517,40 @@ export default function Page() {
             </Card>
           </TabsContent>
 
-          {/* Audit */}
           <TabsContent value="audit" className="space-y-6 mt-6">
             <SectionHeader
               title="Audit"
               description="Safety checks and system health"
             />
-            <Card>
+            <Card className="bg-card text-card-foreground beauty-glow">
               <CardHeader>
-                <CardTitle className="text-base">Quick Audit</CardTitle>
+                <CardTitle className="text-base font-heading">
+                  Quick Audit
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <CircleHelp className="h-4 w-4 text-blue-600" />
-                    <span>LocalStorage access</span>
+                    <CircleHelp className="h-4 w-4 text-primary" />
+                    <span className="font-sans">LocalStorage access</span>
                   </div>
-                  <Badge className="bg-emerald-500">OK</Badge>
+                  <Badge className="bg-accent text-accent-foreground">OK</Badge>
                 </div>
-                <Separator />
+                <Separator className="bg-border" />
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <CircleHelp className="h-4 w-4 text-blue-600" />
-                    <span>Type safety (TS unions)</span>
+                    <CircleHelp className="h-4 w-4 text-primary" />
+                    <span className="font-sans">Type safety (TS unions)</span>
                   </div>
-                  <Badge className="bg-emerald-500">OK</Badge>
+                  <Badge className="bg-accent text-accent-foreground">OK</Badge>
                 </div>
-                <Separator />
+                <Separator className="bg-border" />
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <CircleHelp className="h-4 w-4 text-blue-600" />
-                    <span>UI render stability</span>
+                    <CircleHelp className="h-4 w-4 text-primary" />
+                    <span className="font-sans">UI render stability</span>
                   </div>
-                  <Badge className="bg-emerald-500">OK</Badge>
+                  <Badge className="bg-accent text-accent-foreground">OK</Badge>
                 </div>
               </CardContent>
             </Card>
@@ -1436,7 +1558,6 @@ export default function Page() {
         </Tabs>
       </main>
 
-      {/* Review Panel (Sheet) */}
       <OnboardingReviewSheet
         open={reviewOpen}
         setOpen={setReviewOpen}
@@ -1446,18 +1567,22 @@ export default function Page() {
         onReject={rejectOnboarding}
       />
 
-      {/* Sticky Note */}
       <Dialog open={noteOpen} onOpenChange={setNoteOpen}>
-        <DialogContent aria-describedby={undefined}>
+        <DialogContent
+          aria-describedby={undefined}
+          className="bg-card text-card-foreground"
+        >
           <DialogHeader>
-            <DialogTitle className="text-slate-900">Sticky Note</DialogTitle>
-            <DialogDescription className="text-slate-900/70">
+            <DialogTitle className="text-foreground font-heading salon-accent">
+              Sticky Note
+            </DialogTitle>
+            <DialogDescription className="text-muted-foreground font-sans">
               One personal note for quick context. Stored locally in your
               browser.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
-            <Label htmlFor="note" className="text-slate-900">
+            <Label htmlFor="note" className="text-foreground font-heading">
               Note
             </Label>
             <Textarea
@@ -1465,13 +1590,13 @@ export default function Page() {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Type here..."
-              className="min-h-[140px] text-slate-900"
+              className="min-h-[140px] bg-input text-foreground"
             />
           </div>
           <DialogFooter>
             <Button
               variant="outline"
-              className="border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white bg-transparent"
+              className="border-primary text-primary hover:bg-primary/10 bg-transparent beauty-glow"
               onClick={saveNote}
               disabled={savingNote}
               aria-disabled={savingNote}
@@ -1483,17 +1608,21 @@ export default function Page() {
         </DialogContent>
       </Dialog>
 
-      {/* Call Notes */}
       <Dialog open={notesOpen} onOpenChange={setNotesOpen}>
-        <DialogContent aria-describedby={undefined}>
+        <DialogContent
+          aria-describedby={undefined}
+          className="bg-card text-card-foreground"
+        >
           <DialogHeader>
-            <DialogTitle className="text-slate-900">Call Notes</DialogTitle>
-            <DialogDescription className="text-slate-900/70">
+            <DialogTitle className="text-foreground font-heading">
+              Call Notes
+            </DialogTitle>
+            <DialogDescription className="text-muted-foreground font-sans">
               Attach internal notes to the selected request.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
-            <Label htmlFor="notes" className="text-slate-900">
+            <Label htmlFor="notes" className="text-foreground font-heading">
               Notes
             </Label>
             <Textarea
@@ -1501,13 +1630,13 @@ export default function Page() {
               value={notesDraft}
               onChange={(e) => setNotesDraft(e.target.value)}
               placeholder="Type here..."
-              className="min-h-[140px] text-slate-900"
+              className="min-h-[140px] bg-input text-foreground"
             />
           </div>
           <DialogFooter>
             <Button
               variant="outline"
-              className="border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white bg-transparent"
+              className="border-primary text-primary hover:bg-primary/10 bg-transparent beauty-glow"
               disabled={!selectedCall || isLoading}
               onClick={saveCallNote}
               aria-disabled={!selectedCall || isLoading}
@@ -1519,69 +1648,104 @@ export default function Page() {
         </DialogContent>
       </Dialog>
 
-      {/* Command Palette */}
       <CommandDialog open={cmdOpen} onOpenChange={setCmdOpen}>
-        <CommandInput placeholder="Type a command or search..." />
-        <CommandList>
-          <CommandEmpty>No results found.</CommandEmpty>
-          <CommandGroup heading="Navigation">
-            <CommandItem onSelect={() => go("dashboard")}>
+        <CommandInput
+          placeholder="Type a command or search..."
+          className="bg-input text-foreground"
+        />
+        <CommandList className="bg-card text-card-foreground">
+          <CommandEmpty className="text-muted-foreground font-sans">
+            No results found.
+          </CommandEmpty>
+          <CommandGroup heading="Navigation" className="font-heading">
+            <CommandItem onSelect={() => go("dashboard")} className="font-sans">
               <LayoutDashboard className="h-4 w-4 mr-2" />
               Dashboard
             </CommandItem>
-            <CommandItem onSelect={() => go("analytics")}>
+            <CommandItem onSelect={() => go("analytics")} className="font-sans">
               <BarChart2 className="h-4 w-4 mr-2" />
               Analytics
             </CommandItem>
-            <CommandItem onSelect={() => go("users")}>
+            <CommandItem onSelect={() => go("users")} className="font-sans">
               <UsersIcon className="h-4 w-4 mr-2" />
-              Users
+              Clients
             </CommandItem>
-            <CommandItem onSelect={() => go("vendors")}>
+            <CommandItem onSelect={() => go("vendors")} className="font-sans">
               <Building2 className="h-4 w-4 mr-2" />
-              Vendors
+              Professionals
             </CommandItem>
-            <CommandItem onSelect={() => go("onboarding")}>
+            <CommandItem
+              onSelect={() => go("onboarding")}
+              className="font-sans"
+            >
               <FileText className="h-4 w-4 mr-2" />
               Onboarding
             </CommandItem>
-            <CommandItem onSelect={() => go("calls")}>
+            <CommandItem onSelect={() => go("calls")} className="font-sans">
               <Phone className="h-4 w-4 mr-2" />
               Calls
             </CommandItem>
-            <CommandItem onSelect={() => go("audit")}>
+            <CommandItem onSelect={() => go("audit")} className="font-sans">
               <BadgeCheck className="h-4 w-4 mr-2" />
               Audit
             </CommandItem>
           </CommandGroup>
-          <CommandSeparator />
-          <CommandGroup heading="Quick Actions">
-            <CommandItem onSelect={exportKpis}>
+          <CommandSeparator className="bg-border" />
+          <CommandGroup heading="Quick Actions" className="font-heading">
+            <CommandItem onSelect={exportKpis} className="font-sans">
               <Download className="h-4 w-4 mr-2" />
               Export KPIs
             </CommandItem>
-            <CommandItem onSelect={() => setNoteOpen(true)}>
+            <CommandItem
+              onSelect={() => setNoteOpen(true)}
+              className="font-sans"
+            >
               <StickyNote className="h-4 w-4 mr-2" />
               Open Sticky Note
             </CommandItem>
           </CommandGroup>
         </CommandList>
       </CommandDialog>
+
+      <div className="fixed top-10 left-10 opacity-20 pointer-events-none">
+        <div className="w-20 h-20 bg-primary/50 rounded-full animate-float" />
+      </div>
+      <div className="fixed bottom-10 right-10 opacity-20 pointer-events-none">
+        <div
+          className="w-16 h-16 bg-secondary/50 rounded-full animate-float"
+          style={{ animationDelay: "1s" }}
+        />
+      </div>
+      <div className="fixed top-1/3 right-20 opacity-20 pointer-events-none">
+        <div
+          className="w-12 h-12 bg-accent/50 rounded-full animate-float"
+          style={{ animationDelay: "2s" }}
+        />
+      </div>
     </div>
   );
 }
 
-// Helper composed chart for analytics
-function ComposedRevenueUsers() {
+function ComposedRevenueClients() {
   return (
     <LineChart data={kpiTrends}>
-      <CartesianGrid strokeDasharray="3 3" />
-      <XAxis dataKey="day" />
-      <YAxis />
+      <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.9 0.01 315)" />
+      <XAxis dataKey="day" stroke="oklch(0.3 0.03 320)" />
+      <YAxis stroke="oklch(0.3 0.03 320)" />
       <Tooltip />
       <Legend />
-      <Line type="monotone" dataKey="revenue" stroke="#2563eb" name="Revenue" />
-      <Line type="monotone" dataKey="users" stroke="#059669" name="Users" />
+      <Line
+        type="monotone"
+        dataKey="revenue"
+        stroke="oklch(0.55 0.18 320)"
+        name="Revenue"
+      />
+      <Line
+        type="monotone"
+        dataKey="clients"
+        stroke="oklch(0.75 0.15 305)"
+        name="Clients"
+      />
     </LineChart>
   );
 }
