@@ -125,8 +125,6 @@ export default function BookServicePage() {
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<Service | null>(null);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [locationError, setLocationError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   // Debounced query
@@ -139,8 +137,8 @@ export default function BookServicePage() {
   // Location handling
   const getLocation = () => {
     if (!navigator.geolocation) {
-      setLocationError("Geolocation is not supported by this browser.");
       setUserLocation({ lat: 12.9716, lng: 77.5946 });
+      setIsLoading(false);
       return;
     }
 
@@ -151,12 +149,10 @@ export default function BookServicePage() {
           lat: position.coords.latitude,
           lng: position.coords.longitude,
         });
-        setLocationError(null);
         setIsLoading(false);
       },
       (error) => {
         console.error("Error getting location:", error);
-        setLocationError("Unable to fetch location. Using default location.");
         setUserLocation({ lat: 12.9716, lng: 77.5946 });
         setIsLoading(false);
       }
@@ -867,7 +863,7 @@ export default function BookServicePage() {
         />
       )}
 
-      
+
     </div>
   );
 }

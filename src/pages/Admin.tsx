@@ -932,7 +932,7 @@ export default function Page() {
                                                 paddingAngle={4}
                                                 stroke="oklch(0.99 0.008 320)"
                                             >
-                                                {categoryDistribution.map((entry, index) => (
+                                                {categoryDistribution.map((_entry, index) => (
                                                     <Cell
                                                         key={`cell-${index}`}
                                                         fill={COLORS[index % COLORS.length]}

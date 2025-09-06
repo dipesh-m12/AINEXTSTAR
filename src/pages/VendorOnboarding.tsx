@@ -120,6 +120,7 @@ const CustomSelect = ({
   );
 };
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const SelectItem = ({ value, children }: SelectItemProps) => null;
 
 // Drag & Drop file input
@@ -359,7 +360,7 @@ export default function VendorOnboardingBook() {
     "Within 10km",
   ];
 
-  const setField = (field: string, value: any) => {
+  const setField = <K extends keyof typeof formData>(field: K, value: (typeof formData)[K]) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => {
       const next = { ...prev };

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   MapPin,
@@ -28,15 +28,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { z } from "zod";
+
 
 // Define booking schema for validation
-const bookingSchema = z.object({
-  id: z.string(),
-  service_id: z.string(),
-  provider_id: z.string(),
-  slot_start: z.string(),
-});
 
 // Mock API function for booking creation
 const mockPostBooking = async () => {

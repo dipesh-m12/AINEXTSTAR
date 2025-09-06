@@ -262,7 +262,7 @@ const useSalonData = () => {
     };
 
     // Helper function to determine salon type
-    const getSalonType = (tagType: string | undefined, type: string | undefined, classType: string | undefined) => {
+    const getSalonType = (tagType: string | undefined, type: string | undefined, _classType: string | undefined) => {
       if (tagType === "hairdresser" || type === "hairdresser") return "Hair Salon";
       if (tagType === "beauty" || type === "beauty") return "Beauty Salon";
       if (tagType === "spa" || type === "spa") return "Spa";
